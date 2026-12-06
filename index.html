@@ -474,7 +474,7 @@ body{font-size:16px}
 <script>
 /* ======================== CONFIGURACIÓN ======================== */
 const APP = {
-  API_URL: 'https://script.google.com/macros/s/AKfycby8v4u0IIKmrK5PwHbVBt_q3pCYMSi0BbjuTdzXvM47JemU1JEzaTV1SIGY1Qx9BX0b/exec', // servicio Apps Script
+  API_URL: 'https://script.google.com/macros/s/AKfycbwojpqsbt6HNVqBcL5flwClKaMvRctOlhL4R2dbhSRhonQkg_dAmmseTjgu-HU_3jjM/exec', // servicio Apps Script
   TOKEN: '',
   LOGO_URL: '',       // ruta al logo oficial, p. ej. 'logo-totalplay.png' (en la misma carpeta)
   COORD_DEC: 3,       // formato xx.xxx, -xx.xxx
@@ -555,7 +555,9 @@ async function copiar(t) {
 }
 
 /* ======================== AJUSTES ======================== */
-let cfg = (() => { const s = LSget('d29_cfg') || {}; return { coordOk: !!s.coordOk, tecnicoPrev: s.tecnicoPrev || '', rol: s.rol || '', apiUrl: s.apiUrl || APP.API_URL, token: s.token || APP.TOKEN, nombre: s.nombre || '', waNum: s.waNum || '', admin: s.admin || '', tecnico: s.tecnico || '' }; })();
+// URLs anteriores del servicio: si el teléfono guardó una, se cambia sola a la actual
+const API_URLS_VIEJAS = ['https://script.google.com/macros/s/AKfycby8v4u0IIKmrK5PwHbVBt_q3pCYMSi0BbjuTdzXvM47JemU1JEzaTV1SIGY1Qx9BX0b/exec'];
+let cfg = (() => { const s = LSget('d29_cfg') || {}; if (API_URLS_VIEJAS.includes(s.apiUrl)) { s.apiUrl = ''; LSset('d29_cfg', s); } return { coordOk: !!s.coordOk, tecnicoPrev: s.tecnicoPrev || '', rol: s.rol || '', apiUrl: s.apiUrl || APP.API_URL, token: s.token || APP.TOKEN, nombre: s.nombre || '', waNum: s.waNum || '', admin: s.admin || '', tecnico: s.tecnico || '' }; })();
 function demo() { return !cfg.apiUrl; }
 
 /* ======================== API ======================== */
