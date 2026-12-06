@@ -267,6 +267,27 @@ body{font-size:16px}
 .quien .lista button:active{background:var(--tp-l)}
 .yo{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:13px;max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vacio{text-align:center;padding:22px 10px;color:var(--mute)}.vacio b{display:block;font-size:40px;margin-bottom:6px}
+.tabs-tec{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.tabs-tec button{border:0;border-radius:12px;padding:14px 6px;font:inherit;font-weight:800;font-size:16px;background:var(--tp-l);color:var(--tp)}
+.tabs-tec button.on{background:var(--tp-d);color:#fff}
+.pend{background:#fdecec;border:1.5px solid #f3b4b8;border-radius:var(--r);padding:14px;margin:0 0 12px}
+.pend h3{margin:0 0 4px;color:var(--err);font-size:17px}.pend p{margin:0 0 8px;font-size:14px;color:#7a1f24}
+.pend .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f3c9cc}
+.pend .it div{flex:1;min-width:0}.pend .it b{display:block;font-size:15.5px}.pend .it small{display:block;color:#7a1f24;font-size:13px}
+.pend .it .btn{min-height:48px;font-size:15px}
+.pend.ok{background:#e6f4ee;border-color:#b6e2cb}.pend.ok h3{color:var(--ok)}
+.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.kp div{background:#f6f8fb;border-radius:12px;padding:12px}.kp b{display:block;font-size:26px;line-height:1.1}.kp span{font-size:13px;color:var(--mute);font-weight:700}
+.kp .ok b{color:var(--ok)}.kp .al b{color:var(--warn)}.kp .ex b{color:var(--err)}
+.barra{margin-top:8px}.barra .f{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-top:8px}
+.barra .t{height:12px;background:#e7ecf1;border-radius:99px;overflow:hidden;margin-top:3px}.barra .t i{display:block;height:100%;background:var(--tp);border-radius:99px}
+.dias{display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:10px;border-bottom:1px solid var(--line)}
+.dias i{flex:1;background:var(--c-c);border-radius:3px 3px 0 0;position:relative;min-width:6px}.dias i.m{background:#16a34a}
+.dias i span{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:10px;font-style:normal;color:var(--mute)}
+.reinc{border-top:1px solid var(--line);padding:10px 0;font-size:14px}.reinc b{font-size:15px}.reinc small{display:block;color:var(--mute)}
+.mesel{display:flex;gap:6px;margin:6px 0 0}.mesel button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px;font:inherit;font-weight:800;color:var(--mute)}
+.mesel button.on{background:var(--tp);color:#fff;border-color:var(--tp)}
+.quien .grupo{font-size:12px;font-weight:800;letter-spacing:.8px;color:var(--mute);text-transform:uppercase;padding:14px 6px 4px}
 .coord{display:none}body.es-coord .coord{display:block}body.es-coord .solo-tec{display:none}
 
 </style>
@@ -293,7 +314,10 @@ body{font-size:16px}
     <div id="modeNote"></div>
     <div id="draftNote"></div>
     <div id="holaCard"></div>
+    <div class="tabs-tec solo-tec" id="tabsTec"><button class="on" data-tabtec="os">📋 Mis OS</button><button data-tabtec="des">📊 Mi desempeño</button></div>
+    <div id="pendTec"></div>
     <div id="misTec"></div>
+    <div id="desTec" hidden></div>
     <div class="modos" id="homeSeg">
       <button class="on" data-home="nuevo"><span>📝</span>Nuevo registro<small>Evaluar y capturar una OS</small></button>
       <button data-home="consulta"><span>🔎</span>Consultar<small>Historial y evidencias</small></button>
@@ -1790,7 +1814,8 @@ function fechaSel() { if (typeof misSel === 'number') return fechaClave(misSel);
 async function renderMisOS(forzar) {
   const el = $('#misTec'), hola = $('#holaCard'); if (!el) return;
   const old = $('#misCard'); if (old) old.hidden = true;
-  if (!cfg.tecnico) { el.innerHTML = ''; hola.innerHTML = ''; return; }
+  if (!cfg.tecnico) { el.innerHTML = ''; hola.innerHTML = ''; $('#pendTec').innerHTML = ''; return; }
+  if (tabTec === 'os') renderPendientes(); else renderDesempeno();
   const f = fechaSel(), k = cfg.tecnico + '|' + f;
   const nombre = (cfg.nombre || cfg.tecnico).split(' ')[0];
   const otro = typeof misSel === 'string';
@@ -1818,6 +1843,74 @@ async function renderMisOS(forzar) {
     else el.innerHTML = dias + `<div class="note err">${esc(e.message)}</div><button class="btn ghost block" data-act-mis="recargar">↻ Reintentar</button>`;
   }
 }
+/* ---- Evidencias pendientes: todo servicio asignado (compensaciones o seguimiento) sin captura ---- */
+async function renderPendientes() {
+  const el = $('#pendTec'); if (!el) return;
+  if (!cfg.tecnico || tabTec !== 'os') { el.innerHTML = ''; return; }
+  try {
+    const r = await api('pendientes', { tecnico: cfg.tecnico, dias: 15 }), xs = r.pendientes || [];
+    LSset('d29_pend_tec', { t: cfg.tecnico, xs });
+    el.innerHTML = xs.length ? `<div class="pend"><h3>⚠️ Te faltan ${xs.length} evidencia${xs.length === 1 ? '' : 's'}</h3>
+      <p>Servicios que se te asignaron en los últimos 15 días y que no tienen ninguna evidencia. Todos se deben subir.</p>
+      ${xs.map(p => `<div class="it"><div><b>${esc(p.os)}</b><small>${esc(p.dia)} · ${esc([p.tipo, p.subtipo].filter(Boolean).join(' / '))}</small>
+        <small>${p.completa ? '✅ Completada ' + esc(p.completa) : p.desasignada ? '↩️ Desasignada' + (p.estatus ? ' · ' + esc(p.estatus) : '') : esc(p.estatus || '')}${p.motivo ? ' · ' + esc(p.motivo) : ''}</small></div>
+        <button class="btn" data-mis-os="${esc(p.os)}">📸 Subir</button></div>`).join('')}</div>`
+      : `<div class="pend ok"><h3>✅ Estás al día</h3><p style="color:var(--ok)">Todos tus servicios asignados de los últimos 15 días tienen evidencia.</p></div>`;
+  } catch (e) {
+    const c = LSget('d29_pend_tec');
+    el.innerHTML = c && c.t === cfg.tecnico && c.xs.length ? `<div class="pend"><h3>⚠️ Te faltan ${c.xs.length} evidencias</h3><p>Sin conexión: es la última lista guardada.</p></div>` : '';
+  }
+}
+/* ---- Mi desempeño: lo calcula el tablero con la bitácora, el Cierre diario y las compensaciones ---- */
+let tabTec = 'os', mesSel = null;
+function pctBar(lista, titulo) {
+  if (!lista || !lista.length) return '';
+  return `<div class="card"><h3>${titulo}</h3><div class="barra">${lista.map(([k, n, p]) => `<div class="f"><span>${esc(k)}</span><span>${p}% · ${n}</span></div><div class="t"><i style="width:${p}%"></i></div>`).join('')}</div></div>`;
+}
+function kpTone(v, meta) { return v == null ? '' : v >= meta ? 'ok' : v >= meta * 0.75 ? 'al' : 'ex'; }
+async function renderDesempeno() {
+  const el = $('#desTec'); if (!el) return;
+  el.innerHTML = '<div class="card vacio"><b>⏳</b>Cargando tu desempeño…</div>';
+  let r;
+  try { r = await api('stats', { tecnico: cfg.tecnico }); LSset('d29_stats', { t: cfg.tecnico, r }); }
+  catch (e) { const c = LSget('d29_stats'); if (c && c.t === cfg.tecnico) r = c.r; else { el.innerHTML = `<div class="note err">${esc(e.message)}</div>`; return; } }
+  const d = r.datos;
+  if (!d) { el.innerHTML = '<div class="card vacio"><b>📊</b>Todavía no hay datos de desempeño para ti. Se actualizan solos desde el tablero de coordinación.</div>'; return; }
+  const meses = Object.keys(d.meses || {}).sort(); if (!mesSel || !d.meses[mesSel]) mesSel = meses[meses.length - 1];
+  const M = (d.meses || {})[mesSel] || {}, H = d.hoy || {}, meta = d.meta || 4;
+  const nombreMes = m => { const [y, mm] = m.split('-'); return ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'][+mm - 1] + ' ' + y; };
+  const maxD = Math.max(meta, ...(M.porDia || []).map(x => x[1]));
+  const re = (d.reincidencias || []).filter(x => x.mes === mesSel);
+  el.innerHTML = `<div class="card"><h3>📅 Hoy ${H.dia ? '· ' + esc(H.dia.split('-').reverse().join('/')) : ''}</h3>
+      <div class="kp"><div class="${kpTone(H.total, meta)}"><b>${H.total || 0} / ${meta}</b><span>Productividad del día</span></div>
+        <div><b>${H.os || 0}</b><span>OS cerradas</span></div><div><b>${H.mayores || 0}</b><span>Hallazgos mayores</span></div><div><b>${H.empresariales || 0}</b><span>Empresariales</span></div></div></div>
+    <div class="card"><h3>🗓️ Mes</h3>${meses.length > 1 ? `<div class="mesel">${meses.map(m => `<button data-mes="${m}" class="${m === mesSel ? 'on' : ''}">${nombreMes(m)}</button>`).join('')}</div>` : `<p class="hint" style="margin:0">${esc(nombreMes(mesSel))}</p>`}
+      <div class="kp"><div class="${kpTone(M.prod, meta)}"><b>${M.prod != null ? M.prod : '—'}</b><span>Productividad mensual (por día trabajado, meta ${meta})</span></div>
+        <div><b>${M.total || 0}</b><span>Cierres del mes (OS + hallazgos)</span></div>
+        <div><b>${M.os || 0}</b><span>OS cerradas</span></div><div><b>${M.mayores || 0}</b><span>Hallazgos mayores</span></div>
+        <div><b>${M.empresariales || 0}</b><span>Empresariales</span></div><div><b>${M.diasEnMeta || 0} / ${M.diasTrabajados || 0}</b><span>Días en meta / trabajados</span></div>
+        <div class="${M.reincidencias ? 'ex' : 'ok'}"><b>${M.reincidencias || 0}</b><span>Reincidencias (${M.pctReinc || 0}%)</span></div></div>
+      ${(M.porDia || []).length ? `<div class="dias">${M.porDia.map(([dd, n]) => `<i class="${n >= meta ? 'm' : ''}" style="height:${Math.round(n / maxD * 100)}%" title="${esc(dd)}: ${n}"><span>${n}</span></i>`).join('')}</div><p class="hint" style="margin:6px 0 0">Cierres por día · verde = en meta (${meta} o más)</p>` : ''}</div>
+    ${pctBar(M.porServicio, '🧰 % de cierres por tipo de servicio')}
+    ${pctBar(M.porGeocerca, '📍 % de cierres por geocerca')}
+    <div class="card"><h3>🔁 Reincidencias ${re.length ? `(${re.length})` : ''}</h3>
+      <p class="hint" style="margin:0">Soporte en la misma cuenta antes de ${d.reglaReinc || 30} días después de que tú cerraste una instalación o soporte.</p>
+      ${re.length ? re.map(x => `<div class="reinc"><b>Cuenta ${esc(x.cuenta)}</b>
+        <small>Tú cerraste ${esc(x.osOrigen)} (${esc(x.tipoOrigen)}) el ${esc(x.cerro)}</small>
+        <small>Salió ${esc(x.osNueva)} (Soporte) el ${esc(x.creada)} · <b style="font-size:13px;color:var(--err)">${x.dias} días después</b>${x.abierta ? ' · sigue abierta' : ''}${x.tecNueva ? ' · la atendió ' + esc(x.tecNueva) : ''}</small>
+        ${x.falla ? `<small>Falla: ${esc(x.falla)}</small>` : ''}</div>`).join('') : '<div class="note ok">✅ Sin reincidencias en este mes.</div>'}</div>
+    <p class="hint" style="text-align:center">Actualizado ${esc(r.actualizado || '')} · datos del tablero de coordinación</p>`;
+}
+function setTabTec(t) {
+  tabTec = t; document.querySelectorAll('#tabsTec button').forEach(b => b.classList.toggle('on', b.dataset.tabtec === t));
+  $('#misTec').hidden = t !== 'os'; $('#desTec').hidden = t !== 'des';
+  document.querySelectorAll('#homeSeg, #panelNuevo, #panelConsulta').forEach(x => { if (cfg.tecnico) x.style.display = t === 'os' ? '' : 'none'; });
+  if (t === 'des') { $('#pendTec').innerHTML = ''; renderDesempeno(); } else renderPendientes();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tabtec]'); if (t) { setTabTec(t.dataset.tabtec); return; }
+  const m = e.target.closest('[data-mes]'); if (m) { mesSel = m.dataset.mes; renderDesempeno(); }
+});
 /* ---- Rol: técnico o coordinación ---- */
 function pintarRol() {
   const coord = !cfg.tecnico;
@@ -1826,15 +1919,18 @@ function pintarRol() {
   const t = document.querySelector('#panelNuevo .card h3'); if (t) t.textContent = cfg.tecnico ? '🔢 ¿Otra OS que no está en tu lista?' : '📝 Nuevo registro';
 }
 $('#btnYo').onclick = () => go('quien');
-let tecLista = null;
+let tecLista = null, tecDetalle = null, tecPiloto = null;
 async function pintarQuien() {
   const el = $('#quienLista');
   if (!tecLista) {
-    try { tecLista = (await api('tecnicos')).tecnicos || []; } catch (e) { el.innerHTML = `<div class="note err">${esc(e.message)}</div>`; return; }
+    try { const r = await api('tecnicos'); tecLista = r.tecnicos || []; tecDetalle = r.detalle || null; tecPiloto = r.piloto || null; } catch (e) { el.innerHTML = `<div class="note err">${esc(e.message)}</div>`; return; }
   }
   const q = normB($('#quienQ').value);
-  const xs = tecLista.filter(t => !q || normB(t).includes(q));
-  el.innerHTML = xs.length ? xs.map(t => `<button data-soy="${esc(t)}">👷 ${esc(t)}${t === cfg.tecnico ? ' ✓' : ''}</button>`).join('') : '<p class="hint">No encontré ese nombre. Pide a coordinación que revise la bitácora.</p>';
+  const det = tecDetalle || tecLista.map(t => ({ tec: t, geo: '' }));
+  const xs = det.filter(t => !q || normB(t.tec).includes(q));
+  let html = '', g0 = null;
+  xs.forEach(t => { if (t.geo !== g0) { g0 = t.geo; if (g0) html += `<div class="grupo">📍 ${esc(g0)}</div>`; } html += `<button data-soy="${esc(t.tec)}">👷 ${esc(t.tec)}${t.tec === cfg.tecnico ? ' ✓' : ''}</button>`; });
+  el.innerHTML = (tecPiloto ? `<p class="hint">Prueba piloto: técnicos de ${esc(tecPiloto.join(', '))}.</p>` : '') + (html || '<p class="hint">No encontré ese nombre. Pide a coordinación que revise la bitácora.</p>');
 }
 $('#quienQ').addEventListener('input', pintarQuien);
 document.addEventListener('click', e => {
