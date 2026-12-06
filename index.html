@@ -270,6 +270,16 @@ body{font-size:16px}
 .tabs-tec{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
 .tabs-tec button{border:0;border-radius:12px;padding:14px 6px;font:inherit;font-weight:800;font-size:16px;background:var(--tp-l);color:var(--tp)}
 .tabs-tec button.on{background:var(--tp-d);color:#fff}
+.pendbar{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  margin:0 0 10px;padding:8px 12px;border:1px solid #f3b4b8;border-radius:999px;background:#fdecec;color:var(--err);font:inherit;font-size:14px;font-weight:700;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.pendbar b{font-weight:900}.pendbar em{font-style:normal;font-weight:900;white-space:nowrap}
+.pendbar.ok{position:static;background:#e6f4ee;border-color:#b6e2cb;color:var(--ok);padding:5px 12px;font-size:13px;box-shadow:none}
+#pendSheet{position:fixed;inset:0;z-index:60}#pendSheet[hidden]{display:none}
+#pendSheet .ps-fondo{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#pendSheet .ps-hoja{position:absolute;left:0;right:0;bottom:0;max-height:78vh;display:flex;flex-direction:column;background:var(--card);border-radius:18px 18px 0 0;padding:0 12px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+#pendSheet .ps-cab{display:flex;justify-content:space-between;align-items:center;padding:12px 4px 8px}#pendSheet .ps-cab b{font-size:16px}
+#pendSheet .ps-x{border:0;background:#eef1f5;border-radius:10px;width:38px;height:38px;font-size:18px}
+#pendSheet .ps-cuerpo{overflow:auto;-webkit-overflow-scrolling:touch}#pendSheet .pend{margin:0}
 .pend{background:#fdecec;border:1.5px solid #f3b4b8;border-radius:var(--r);padding:14px;margin:0 0 12px}
 .pend h3{margin:0 0 4px;color:var(--err);font-size:17px}.pend p{margin:0 0 8px;font-size:14px;color:#7a1f24}
 .pend .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f3c9cc}
@@ -331,11 +341,11 @@ body{font-size:16px}
     </div>
     <div id="modeNote"></div>
     <div id="draftNote"></div>
+    <div id="pendTec"></div>
     <div id="equipo"></div>
     <div id="holaCard"></div>
     <div class="tabs-tec solo-tec" id="tabsTec"><button class="on" data-tabtec="os">📋 Mis OS</button><button data-tabtec="des">📊 Mi desempeño</button></div>
     <div id="actualTec"></div>
-    <div id="pendTec"></div>
     <div id="misTec"></div>
     <div id="desTec" hidden></div>
     <div class="modos" id="homeSeg">
@@ -1863,7 +1873,7 @@ function osCardHTML(o) {
 }
 let misSel = 0;   // -1 ayer, 0 hoy, 1 mañana o una fecha 'aaaa-mm-dd'
 function fechaSel() { if (typeof misSel === 'number') return fechaClave(misSel); const [y, m, d] = misSel.split('-'); return `${d}/${m}/${y}`; }
-const APP_BUILD = 'v2026.12.05f';
+const APP_BUILD = 'v2026.12.05g';
 function idServicio() { const m = /\/s\/([^/]+)\/exec/.exec(cfg.apiUrl || ''); return m ? '…' + m[1].slice(-6) : (cfg.apiUrl ? 'otra URL' : 'sin URL'); }
 setTimeout(() => { const v = document.getElementById('verApp'); if (v) v.textContent = APP_BUILD + ' · servicio ' + idServicio(); }, 0);
 const AVISO_VIEJO_TXT = '⚠️ El servicio de Google (Apps Script de Evidencias) sigue con el código anterior y por eso faltan datos. Coordinación: publica una <b>nueva versión</b> de la implementación.';
@@ -1872,7 +1882,7 @@ async function renderMisOS(forzar) {
   const el = $('#misTec'), hola = $('#holaCard'); if (!el) return;
   const old = $('#misCard'); if (old) old.hidden = true;
   if (!tecVista()) { el.innerHTML = ''; hola.innerHTML = ''; $('#pendTec').innerHTML = ''; return; }
-  if (tabTec === 'os') renderPendientes(); else renderDesempeno();
+  renderPendientes(); if (tabTec !== 'os') renderDesempeno();
   // Técnico: solo ayer y hoy. Coordinación: cualquier día.
   if (!esCoord() && misSel !== 0 && misSel !== -1) misSel = 0;
   const f = fechaSel(), k = tecVista() + '|' + f;
@@ -1904,21 +1914,36 @@ async function renderMisOS(forzar) {
   }
 }
 /* ---- Evidencias pendientes: todo servicio asignado (compensaciones o seguimiento) sin captura ---- */
+let pendLista = [], pendSheetHTML = '';
+function abrirPendSheet() {
+  let sh = document.getElementById('pendSheet');
+  if (!sh) { sh = document.createElement('div'); sh.id = 'pendSheet'; document.body.appendChild(sh); }
+  sh.innerHTML = `<div class="ps-fondo" data-pend-cerrar></div><div class="ps-hoja" role="dialog" aria-label="Evidencias pendientes"><div class="ps-cab"><b>Evidencias pendientes</b><button class="ps-x" data-pend-cerrar aria-label="Cerrar">✕</button></div><div class="ps-cuerpo">${pendSheetHTML}</div></div>`;
+  sh.hidden = false; document.body.style.overflow = 'hidden';
+}
+function cerrarPendSheet() { const sh = document.getElementById('pendSheet'); if (sh) sh.hidden = true; document.body.style.overflow = ''; }
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-pend-abrir]')) { abrirPendSheet(); return; }
+  if (e.target.closest('[data-pend-cerrar]')) { cerrarPendSheet(); return; }
+  if (e.target.closest('#pendSheet [data-mis-os]')) cerrarPendSheet();
+}, true);
 async function renderPendientes() {
   const el = $('#pendTec'); if (!el) return;
-  if (!tecVista() || tabTec !== 'os') { el.innerHTML = ''; return; }
+  if (!tecVista()) { el.innerHTML = ''; return; }
   try {
     const r = await api('pendientes', { tecnico: tecVista(), dias: 15 }), xs = r.pendientes || [];
     LSset('d29_pend_tec', { t: tecVista(), xs });
-    el.innerHTML = xs.length ? `<div class="pend"><h3>⚠️ Te faltan ${xs.length} evidencia${xs.length === 1 ? '' : 's'}</h3>
+    pendLista = xs;
+    el.innerHTML = xs.length ? `<button class="pendbar" data-pend-abrir><span>⚠️ Te faltan <b>${xs.length}</b> evidencia${xs.length === 1 ? '' : 's'}</span><em>Ver ›</em></button>`
+      : `<div class="pendbar ok"><span>✅ Evidencias al día</span></div>`;
+    pendSheetHTML = xs.length ? `<div class="pend"><h3>⚠️ Te faltan ${xs.length} evidencia${xs.length === 1 ? '' : 's'}</h3>
       <p>Servicios que se te asignaron en los últimos 15 días y que no tienen ninguna evidencia. Todos se deben subir.</p>
       ${xs.map(p => `<div class="it"><div><b>${esc(p.os)}</b><small>${esc(p.dia)} · ${esc([p.tipo, p.subtipo].filter(Boolean).join(' / '))}</small>
         <small>${p.completa ? '✅ Completada ' + esc(p.completa) : p.desasignada ? '↩️ Desasignada' + (p.estatus ? ' · ' + esc(p.estatus) : '') : esc(p.estatus || '')}${p.motivo ? ' · ' + esc(p.motivo) : ''}</small></div>
-        <button class="btn" data-mis-os="${esc(p.os)}">📸 Subir</button></div>`).join('')}</div>`
-      : `<div class="pend ok"><h3>✅ Estás al día</h3><p style="color:var(--ok)">Todos tus servicios asignados de los últimos 15 días tienen evidencia.</p></div>`;
+        <button class="btn" data-mis-os="${esc(p.os)}">📸 Subir</button></div>`).join('')}</div>` : '';
   } catch (e) {
     const c = LSget('d29_pend_tec');
-    el.innerHTML = c && c.t === tecVista() && c.xs.length ? `<div class="pend"><h3>⚠️ Te faltan ${c.xs.length} evidencias</h3><p>Sin conexión: es la última lista guardada.</p></div>` : '';
+    el.innerHTML = c && c.t === tecVista() && c.xs.length ? `<div class="pendbar"><span>⚠️ Te faltan <b>${c.xs.length}</b> evidencias · sin conexión</span></div>` : '';
   }
 }
 /* ---- Mi desempeño: lo calcula el tablero con la bitácora, el Cierre diario y las compensaciones ---- */
@@ -1970,7 +1995,7 @@ function setTabTec(t) {
   tabTec = t; document.querySelectorAll('#tabsTec button').forEach(b => b.classList.toggle('on', b.dataset.tabtec === t));
   $('#misTec').hidden = t !== 'os'; $('#desTec').hidden = t !== 'des';
   document.querySelectorAll('#homeSeg, #panelNuevo, #panelConsulta').forEach(x => { if (tecVista()) x.style.display = t === 'os' ? '' : 'none'; });
-  if (t === 'des') { $('#pendTec').innerHTML = ''; renderDesempeno(); } else renderPendientes();
+  if (t === 'des') renderDesempeno(); renderPendientes();
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-tabtec]'); if (t) { setTabTec(t.dataset.tabtec); return; }
