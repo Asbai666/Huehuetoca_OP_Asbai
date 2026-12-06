@@ -302,6 +302,9 @@ body{font-size:16px}
 .eq{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:6px solid #9aa3ad;background:#fff;border-radius:11px;padding:11px 12px;margin-top:8px;font:inherit}
 .eq b{display:block;font-size:15.5px}.eq span{font-size:13px;color:var(--mute)}.eq.ok{border-left-color:#16a34a}.eq.al{border-left-color:var(--c-y)}.eq.ex{border-left-color:var(--err)}
 .tiempos td,.tiempos th{padding:7px 4px;font-size:14px;text-align:right}.tiempos th:first-child,.tiempos td:first-child{text-align:left}.tiempos{width:100%;border-collapse:collapse}.tiempos tr+tr td{border-top:1px solid var(--line)}
+.chips-ev{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.chip-ev{border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;background:#eef1f5;color:#344054}
+.chip-ev.si,.chip-ev.ok{background:#dcfce7;color:#166534}.chip-ev.no{background:#fee2e2;color:#b91c1c}.chip-ev.warn{background:#fef3c7;color:#92400e}
+.dpd{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.dpd:first-child{border-top:0}.dpd span{color:var(--ink)}.dpd small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.dpd small.src{font-size:11.5px}
 .tiempos .mejor{color:var(--ok);font-weight:800}.tiempos .peor{color:var(--err);font-weight:800}
 
 </style>
@@ -1330,6 +1333,7 @@ async function consultar(src) {
     [r.base, ...(r.ordenes || [])].filter(Boolean).forEach(b => { grupos[b.os] = grupos[b.os] || { base: b, caps: [] }; ordenesVistas[b.os] = b; });
     (r.capturas || []).forEach(c => { (grupos[c.os] = grupos[c.os] || { base: null, caps: [] }).caps.push(c); });
     if (osBuscada && !grupos[osBuscada]) grupos[osBuscada] = { base: null, caps: [] };
+    if (osBuscada) grupos[osBuscada].ficha = r.ficha || null;
     if (osBuscada && !r.base) delete ordenesVistas[osBuscada];
     const keys = Object.keys(grupos);
     capTextos = [];
@@ -1380,16 +1384,41 @@ function resHTML(os, g, actual) {
     ${n ? `<small>📁 ${n} captura${n === 1 ? '' : 's'} · última: <b style="font-size:12.5px">${esc(u.flujo)}</b> · ${esc(u.registro)}</small>` : ''}</div>
   </div>`;
 }
+/* Ficha completa de la OS: Base_OS + Seg_Bitacora_Diaria (resumen, pendientes, día por día, cierres) + Compensaciones */
+function fichaHTML(F) {
+  if (!F) return '';
+  const sec = [];
+  // Día por día: seguimientos diarios + asignaciones de compensaciones, juntos por fecha
+  const fk = t => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(t || '')); return m ? m[3] + String(m[2]).padStart(2, '0') + String(m[1]).padStart(2, '0') : ''; };
+  const filas = [];
+  (F.dias || []).forEach(x => filas.push({ k: fk(x.dia), dia: x.dia, tec: x.tecnico, est: x.estatus, mot: x.motivo, extra: x.agenda ? 'agenda ' + x.agenda : '', src: '📋 Seguimiento ' + (x.archivo || '') }));
+  (F.asignaciones || []).forEach(x => filas.push({ k: fk(x.dia), dia: x.dia, tec: x.tecnico, est: [x.estatus, x.estado].filter(Boolean).join(' · '), mot: x.motivoCan || x.motivoDes || x.motivo,
+    extra: [x.transito && '🚗 ' + x.transito.slice(-5), x.sitio && '🏠 ' + x.sitio.slice(-5), x.trabajo && '🛠️ ' + x.trabajo.slice(-5), x.completa && '✅ ' + x.completa.slice(-5), x.desasignada && '↩️ desasignada ' + x.desasignada.slice(-5), x.cancelada && '⛔ cancelada ' + x.cancelada.slice(-5)].filter(Boolean).join(' · '),
+    src: '👷 Compensaciones' }));
+  (F.cierres || []).forEach(x => filas.push({ k: fk(x.fecha), dia: x.fecha, tec: x.tecnico, est: '✅ En Cierre diario', mot: x.ot ? 'OT ' + x.ot : '', extra: '', src: '✅ Cierre diario' }));
+  filas.sort((a, b) => b.k.localeCompare(a.k));
+  if (filas.length) sec.push(`<details class="evs" open><summary>📅 Día por día (${filas.length})</summary><div class="in">${filas.map(f => `<div class="dpd"><b>${esc(f.dia || '—')}</b> · ${esc(f.tec || 'Sin técnico')}<br>
+    <span>${esc(f.est || '')}${f.mot ? ' · <i>' + esc(f.mot) + '</i>' : ''}</span>${f.extra ? `<small>${esc(f.extra)}</small>` : ''}<small class="src">${esc(f.src)}</small></div>`).join('')}</div></details>`);
+  return (F.errorSeg ? `<div class="note warn" style="margin-top:8px">${esc(F.errorSeg)}</div>` : '') + sec.join('')
+    + (F.fuentes && F.fuentes.length ? `<p class="hint" style="margin:8px 0 0">Fuentes: ${esc(F.fuentes.join(' · '))}</p>` : '<p class="hint" style="margin:8px 0 0">No aparece en la bitácora, seguimientos, compensaciones ni cierre diario.</p>');
+}
 function resConsultaHTML(os, g, principal) {
-  const b = g.base || {}, n = g.caps.length, w = cuandoDe(b.fechaAsignacion);
+  const b = g.base || {}, n = g.caps.length, w = cuandoDe(b.fechaAsignacion), F = (g.ficha && g.ficha.datos) || {};
   const fila = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  const v = k => esc(b[k] || F[k] || '');
+  const sit = F.situacion || b.situacion || '', sitC = /CERRAD/i.test(sit) ? 'ok' : sit ? 'warn' : '';
   return `<div class="card" style="padding:12px${principal ? ';border:2px solid var(--tp)' : ''}">
     <div class="rh"><b style="font-size:17px">${esc(os)}</b>${g.base ? `<em class="when ${w.k}">${w.txt}</em>` : ''}
-      <small style="display:block;color:var(--mute)">${esc([b.tipo, b.subtipo].filter(Boolean).join(' / ')) || (g.base ? '' : '⚠️ No está en la base de la bitácora')}</small></div>
-    ${g.base ? `<dl class="kv">${fila('Agenda', esc(b.fechaAsignacion))}${fila('Estatus', esc(b.estatus))}${fila('Última alerta', esc(b.motivo))}${fila('Titular', esc(b.titular))}${fila('Técnico', esc(b.tecnico))}${fila('Supervisor', esc(b.supervisor))}${fila('Geocerca', esc(b.geocerca))}
+      <small style="display:block;color:var(--mute)">${esc([b.tipo, b.subtipo].filter(Boolean).join(' / ')) || (g.base ? '' : '⚠️ No está en la bitácora, seguimientos, compensaciones ni cierre diario')}</small></div>
+    <div class="chips-ev">${n ? `<span class="chip-ev si">📸 Con evidencia (${n})</span>` : '<span class="chip-ev no">❌ Sin evidencias</span>'}${sit ? `<span class="chip-ev ${sitC}">${esc(sit)}</span>` : ''}${F.diasSinCerrar && !/CERRAD/i.test(sit) ? `<span class="chip-ev warn">⏳ ${esc(F.diasSinCerrar)} días sin cerrar</span>` : ''}</div>
+    ${g.base ? `<dl class="kv">${fila('Cuenta', v('cuenta'))}${fila('Cliente', v('titular'))}${fila('Colonia', v('colonia'))}${fila('C.P.', v('cp'))}${fila('Cluster', v('cluster'))}${fila('Geocerca', v('geocerca'))}
+      ${fila('Creada', esc(F.creacion))}${fila('Veces asignada', esc(F.vecesAsignada))}${fila('Días agendada', esc(F.diasAgendada))}${fila('1.ª agenda', esc(F.primeraAgenda))}
+      ${fila('Agenda', esc(b.fechaAsignacion || F.ultimaAgenda))}${fila('Estatus', v('estatus'))}${fila('Estado', esc(b.estado))}${fila('Última alerta', v('motivo'))}${fila('Técnico', v('tecnico'))}${fila('Supervisor', esc(b.supervisor))}
+      ${fila('Fecha cierre', esc(F.fechaCierre || b.fechaCierre))}${fila('OT', esc(F.ots))}${fila('Tel. cliente', b.telCliente ? `<a href="tel:${esc(b.telCliente)}">${esc(b.telCliente)}</a>` : '')}
       ${fila('Lat, Long', b.coords ? `<a href="${esc(navUrl(b.lat, b.lng))}" target="_blank" rel="noopener">${esc(b.coords)}</a>` : '')}</dl>` : ''}
+    ${principal ? fichaHTML(g.ficha) : ''}
     ${n ? `<details class="evs"${principal ? ' open' : ''}><summary>📁 Evidencias guardadas (${n})</summary><div class="in">${g.caps.map(capHTML).join('')}</div></details>`
-        : '<p class="hint" style="margin:10px 0 0">Sin evidencias guardadas.</p>'}
+        : ''}
     <div class="acciones"><button class="btn ghost sm" data-nuevo="${esc(os)}">📝 Nuevo registro de esta OS</button></div>
   </div>`;
 }
