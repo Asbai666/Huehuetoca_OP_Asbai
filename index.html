@@ -288,7 +288,24 @@ body{font-size:16px}
 .mesel{display:flex;gap:6px;margin:6px 0 0}.mesel button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px;font:inherit;font-weight:800;color:var(--mute)}
 .mesel button.on{background:var(--tp);color:#fff;border-color:var(--tp)}
 .quien .grupo{font-size:12px;font-weight:800;letter-spacing:.8px;color:var(--mute);text-transform:uppercase;padding:14px 6px 4px}
-.coord{display:none}body.es-coord .coord{display:block}body.es-coord .solo-tec{display:none}
+.coord{display:none}body.es-coord .coord{display:block}body.es-coord:not(.viendo) .solo-tec{display:none}body.viendo .coord{display:none}
+.actual{background:var(--card);border:1px solid var(--line);border-left:6px solid #16a34a;border-radius:var(--r);padding:14px;margin:0 0 12px}
+.actual.al{border-left-color:var(--c-y)}.actual.ex{border-left-color:var(--err);background:#fff7f7}.actual.libre{border-left-color:#9aa3ad}
+.actual .r1{display:flex;justify-content:space-between;align-items:center;gap:8px}.actual .r1 b{font-size:16.5px}
+.actual .est-ch{background:var(--tp-d);color:#fff;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+.actual .sub{font-size:14px;color:var(--mute);margin-top:4px}
+.barra-et{display:flex;height:30px;border-radius:9px;overflow:hidden;margin-top:12px;gap:2px}
+.barra-et i{display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:800;font-size:13px}
+.actual .ley{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14.5px}.actual .ley i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.actual .tot{margin-top:8px;font-size:14px}.actual.ex .tot b{color:var(--err)}.actual.al .tot b{color:var(--warn)}
+.actual .pie{margin-top:6px;font-size:12.5px;color:var(--mute)}.actual.libre b{display:block;font-size:16px}.actual.libre span{font-size:14px;color:var(--mute)}
+.eq{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:6px solid #9aa3ad;background:#fff;border-radius:11px;padding:11px 12px;margin-top:8px;font:inherit}
+.eq b{display:block;font-size:15.5px}.eq span{font-size:13px;color:var(--mute)}.eq.ok{border-left-color:#16a34a}.eq.al{border-left-color:var(--c-y)}.eq.ex{border-left-color:var(--err)}
+.tiempos td,.tiempos th{padding:7px 4px;font-size:14px;text-align:right}.tiempos th:first-child,.tiempos td:first-child{text-align:left}.tiempos{width:100%;border-collapse:collapse}.tiempos tr+tr td{border-top:1px solid var(--line)}
+.chips-ev{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.chip-ev{border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;background:#eef1f5;color:#344054}
+.chip-ev.si,.chip-ev.ok{background:#dcfce7;color:#166534}.chip-ev.no{background:#fee2e2;color:#b91c1c}.chip-ev.warn{background:#fef3c7;color:#92400e}
+.dpd{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.dpd:first-child{border-top:0}.dpd span{color:var(--ink)}.dpd small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.dpd small.src{font-size:11.5px}
+.tiempos .mejor{color:var(--ok);font-weight:800}.tiempos .peor{color:var(--err);font-weight:800}
 
 </style>
 </head>
@@ -313,8 +330,10 @@ body{font-size:16px}
     </div>
     <div id="modeNote"></div>
     <div id="draftNote"></div>
+    <div id="equipo"></div>
     <div id="holaCard"></div>
     <div class="tabs-tec solo-tec" id="tabsTec"><button class="on" data-tabtec="os">📋 Mis OS</button><button data-tabtec="des">📊 Mi desempeño</button></div>
+    <div id="actualTec"></div>
     <div id="pendTec"></div>
     <div id="misTec"></div>
     <div id="desTec" hidden></div>
@@ -361,7 +380,7 @@ body{font-size:16px}
 
   <!-- ================= ¿QUIÉN ERES? (primera vez) ================= -->
   <section class="view quien" id="v-quien" hidden>
-    <div class="hola"><b>¡Bienvenido!</b><span>Elige tu nombre para ver tus órdenes del día. Solo se pide una vez.</span></div>
+    <div class="hola"><b>¡Bienvenido!</b><span><b style="display:inline;font-size:inherit">Obligatorio:</b> elige tu nombre para entrar. Solo se pide una vez; después, para cambiarlo, se necesita la clave de coordinación.</span></div>
     <div class="card">
       <h3>👷 Soy técnico</h3>
       <input id="quienQ" placeholder="🔎 Escribe tu nombre" autocomplete="off">
@@ -535,7 +554,7 @@ async function copiar(t) {
 }
 
 /* ======================== AJUSTES ======================== */
-let cfg = (() => { const s = LSget('d29_cfg') || {}; return { rol: s.rol || '', apiUrl: s.apiUrl || APP.API_URL, token: s.token || APP.TOKEN, nombre: s.nombre || '', waNum: s.waNum || '', admin: s.admin || '', tecnico: s.tecnico || '' }; })();
+let cfg = (() => { const s = LSget('d29_cfg') || {}; return { coordOk: !!s.coordOk, tecnicoPrev: s.tecnicoPrev || '', rol: s.rol || '', apiUrl: s.apiUrl || APP.API_URL, token: s.token || APP.TOKEN, nombre: s.nombre || '', waNum: s.waNum || '', admin: s.admin || '', tecnico: s.tecnico || '' }; })();
 function demo() { return !cfg.apiUrl; }
 
 /* ======================== API ======================== */
@@ -607,10 +626,14 @@ async function demoApi(action, p, body) {
 /* ======================== NAVEGACIÓN ======================== */
 let cur = 'home';
 const TITULOS = { quien: '¿Quién eres?', carga: 'Base de OS', home: 'Distrito 29 Huehuetoca · Evidencias', eval: 'Evaluar OS', ajustes: 'Ajustes', done: 'Captura lista' };
+function faltaNombre() { return !cfg.tecnico && !esCoord(); }
 function go(v, push = true) {
+  // Obligatorio: sin técnico elegido (y sin clave de coordinación) solo se puede estar en "¿Quién eres?" (o Ajustes si falta la URL del servicio)
+  if (faltaNombre() && v !== 'quien' && !(v === 'ajustes' && demo())) v = 'quien';
+  if (v !== 'quien' && cfg.rol === 'tec' && cfg.coordOk) { cfg.coordOk = false; LSset('d29_cfg', cfg); }
   document.querySelectorAll('.view').forEach(e => e.hidden = e.id !== 'v-' + v);
   cur = v;
-  $('#btnBack').hidden = v === 'home';
+  $('#btnBack').hidden = v === 'home' || (v === 'quien' && faltaNombre());
   $('#viewTitle').textContent = v === 'form' && S ? FLUJOS[S.flujo].titulo : (TITULOS[v] || '');
   if (v === 'ajustes') fillCfg();
   if (v === 'carga') { $('#cfgAdmin').value = cfg.admin || ''; pintarAuto(); }
@@ -1310,6 +1333,7 @@ async function consultar(src) {
     [r.base, ...(r.ordenes || [])].filter(Boolean).forEach(b => { grupos[b.os] = grupos[b.os] || { base: b, caps: [] }; ordenesVistas[b.os] = b; });
     (r.capturas || []).forEach(c => { (grupos[c.os] = grupos[c.os] || { base: null, caps: [] }).caps.push(c); });
     if (osBuscada && !grupos[osBuscada]) grupos[osBuscada] = { base: null, caps: [] };
+    if (osBuscada) grupos[osBuscada].ficha = r.ficha || null;
     if (osBuscada && !r.base) delete ordenesVistas[osBuscada];
     const keys = Object.keys(grupos);
     capTextos = [];
@@ -1360,16 +1384,41 @@ function resHTML(os, g, actual) {
     ${n ? `<small>📁 ${n} captura${n === 1 ? '' : 's'} · última: <b style="font-size:12.5px">${esc(u.flujo)}</b> · ${esc(u.registro)}</small>` : ''}</div>
   </div>`;
 }
+/* Ficha completa de la OS: Base_OS + Seg_Bitacora_Diaria (resumen, pendientes, día por día, cierres) + Compensaciones */
+function fichaHTML(F) {
+  if (!F) return '';
+  const sec = [];
+  // Día por día: seguimientos diarios + asignaciones de compensaciones, juntos por fecha
+  const fk = t => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(t || '')); return m ? m[3] + String(m[2]).padStart(2, '0') + String(m[1]).padStart(2, '0') : ''; };
+  const filas = [];
+  (F.dias || []).forEach(x => filas.push({ k: fk(x.dia), dia: x.dia, tec: x.tecnico, est: x.estatus, mot: x.motivo, extra: x.agenda ? 'agenda ' + x.agenda : '', src: '📋 Seguimiento ' + (x.archivo || '') }));
+  (F.asignaciones || []).forEach(x => filas.push({ k: fk(x.dia), dia: x.dia, tec: x.tecnico, est: [x.estatus, x.estado].filter(Boolean).join(' · '), mot: x.motivoCan || x.motivoDes || x.motivo,
+    extra: [x.transito && '🚗 ' + x.transito.slice(-5), x.sitio && '🏠 ' + x.sitio.slice(-5), x.trabajo && '🛠️ ' + x.trabajo.slice(-5), x.completa && '✅ ' + x.completa.slice(-5), x.desasignada && '↩️ desasignada ' + x.desasignada.slice(-5), x.cancelada && '⛔ cancelada ' + x.cancelada.slice(-5)].filter(Boolean).join(' · '),
+    src: '👷 Compensaciones' }));
+  (F.cierres || []).forEach(x => filas.push({ k: fk(x.fecha), dia: x.fecha, tec: x.tecnico, est: '✅ En Cierre diario', mot: x.ot ? 'OT ' + x.ot : '', extra: '', src: '✅ Cierre diario' }));
+  filas.sort((a, b) => b.k.localeCompare(a.k));
+  if (filas.length) sec.push(`<details class="evs" open><summary>📅 Día por día (${filas.length})</summary><div class="in">${filas.map(f => `<div class="dpd"><b>${esc(f.dia || '—')}</b> · ${esc(f.tec || 'Sin técnico')}<br>
+    <span>${esc(f.est || '')}${f.mot ? ' · <i>' + esc(f.mot) + '</i>' : ''}</span>${f.extra ? `<small>${esc(f.extra)}</small>` : ''}<small class="src">${esc(f.src)}</small></div>`).join('')}</div></details>`);
+  return (F.errorSeg ? `<div class="note warn" style="margin-top:8px">${esc(F.errorSeg)}</div>` : '') + sec.join('')
+    + (F.fuentes && F.fuentes.length ? `<p class="hint" style="margin:8px 0 0">Fuentes: ${esc(F.fuentes.join(' · '))}</p>` : '<p class="hint" style="margin:8px 0 0">No aparece en la bitácora, seguimientos, compensaciones ni cierre diario.</p>');
+}
 function resConsultaHTML(os, g, principal) {
-  const b = g.base || {}, n = g.caps.length, w = cuandoDe(b.fechaAsignacion);
+  const b = g.base || {}, n = g.caps.length, w = cuandoDe(b.fechaAsignacion), F = (g.ficha && g.ficha.datos) || {};
   const fila = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  const v = k => esc(b[k] || F[k] || '');
+  const sit = F.situacion || b.situacion || '', sitC = /CERRAD/i.test(sit) ? 'ok' : sit ? 'warn' : '';
   return `<div class="card" style="padding:12px${principal ? ';border:2px solid var(--tp)' : ''}">
     <div class="rh"><b style="font-size:17px">${esc(os)}</b>${g.base ? `<em class="when ${w.k}">${w.txt}</em>` : ''}
-      <small style="display:block;color:var(--mute)">${esc([b.tipo, b.subtipo].filter(Boolean).join(' / ')) || (g.base ? '' : '⚠️ No está en la base de la bitácora')}</small></div>
-    ${g.base ? `<dl class="kv">${fila('Agenda', esc(b.fechaAsignacion))}${fila('Estatus', esc(b.estatus))}${fila('Última alerta', esc(b.motivo))}${fila('Titular', esc(b.titular))}${fila('Técnico', esc(b.tecnico))}${fila('Supervisor', esc(b.supervisor))}${fila('Geocerca', esc(b.geocerca))}
+      <small style="display:block;color:var(--mute)">${esc([b.tipo, b.subtipo].filter(Boolean).join(' / ')) || (g.base ? '' : '⚠️ No está en la bitácora, seguimientos, compensaciones ni cierre diario')}</small></div>
+    <div class="chips-ev">${n ? `<span class="chip-ev si">📸 Con evidencia (${n})</span>` : '<span class="chip-ev no">❌ Sin evidencias</span>'}${sit ? `<span class="chip-ev ${sitC}">${esc(sit)}</span>` : ''}${F.diasSinCerrar && !/CERRAD/i.test(sit) ? `<span class="chip-ev warn">⏳ ${esc(F.diasSinCerrar)} días sin cerrar</span>` : ''}</div>
+    ${g.base ? `<dl class="kv">${fila('Cuenta', v('cuenta'))}${fila('Cliente', v('titular'))}${fila('Colonia', v('colonia'))}${fila('C.P.', v('cp'))}${fila('Cluster', v('cluster'))}${fila('Geocerca', v('geocerca'))}
+      ${fila('Creada', esc(F.creacion))}${fila('Veces asignada', esc(F.vecesAsignada))}${fila('Días agendada', esc(F.diasAgendada))}${fila('1.ª agenda', esc(F.primeraAgenda))}
+      ${fila('Agenda', esc(b.fechaAsignacion || F.ultimaAgenda))}${fila('Estatus', v('estatus'))}${fila('Estado', esc(b.estado))}${fila('Última alerta', v('motivo'))}${fila('Técnico', v('tecnico'))}${fila('Supervisor', esc(b.supervisor))}
+      ${fila('Fecha cierre', esc(F.fechaCierre || b.fechaCierre))}${fila('OT', esc(F.ots))}${fila('Tel. cliente', b.telCliente ? `<a href="tel:${esc(b.telCliente)}">${esc(b.telCliente)}</a>` : '')}
       ${fila('Lat, Long', b.coords ? `<a href="${esc(navUrl(b.lat, b.lng))}" target="_blank" rel="noopener">${esc(b.coords)}</a>` : '')}</dl>` : ''}
+    ${principal ? fichaHTML(g.ficha) : ''}
     ${n ? `<details class="evs"${principal ? ' open' : ''}><summary>📁 Evidencias guardadas (${n})</summary><div class="in">${g.caps.map(capHTML).join('')}</div></details>`
-        : '<p class="hint" style="margin:10px 0 0">Sin evidencias guardadas.</p>'}
+        : ''}
     <div class="acciones"><button class="btn ghost sm" data-nuevo="${esc(os)}">📝 Nuevo registro de esta OS</button></div>
   </div>`;
 }
@@ -1754,7 +1803,7 @@ async function subirBitacora() {
 
 /* ======================== AJUSTES ======================== */
 function fillCfg() { $('#cfgTecnico').value = cfg.tecnico || ''; cargarTecnicos(); $('#cfgNombre').value = cfg.nombre; $('#cfgWa').value = cfg.waNum; $('#cfgUrl').value = cfg.apiUrl; $('#cfgToken').value = cfg.token; $('#cfgMsg').innerHTML = ''; }
-function leerCfg() { cfg = { rol: $('#cfgTecnico').value.trim() ? 'tec' : (cfg.rol || ''), admin: cfg.admin, tecnico: $('#cfgTecnico').value.trim(), nombre: $('#cfgNombre').value.trim(), waNum: $('#cfgWa').value.trim(), apiUrl: $('#cfgUrl').value.trim(), token: $('#cfgToken').value.trim() }; LSset('d29_cfg', cfg); }
+function leerCfg() { cfg = { coordOk: cfg.coordOk, tecnicoPrev: cfg.tecnicoPrev, rol: cfg.rol === 'coord' ? 'coord' : $('#cfgTecnico').value.trim() ? 'tec' : (cfg.rol || ''), admin: cfg.admin, tecnico: $('#cfgTecnico').value.trim(), nombre: $('#cfgNombre').value.trim(), waNum: $('#cfgWa').value.trim(), apiUrl: $('#cfgUrl').value.trim(), token: $('#cfgToken').value.trim() }; LSset('d29_cfg', cfg); }
 function urlValida(u) { return !u || /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]{20,}\/exec\/?$/.test(u); }
 const CHECK_URL = `<div class="note warn" style="text-align:left">Revisa en Apps Script:<br>
   1. Ejecutaste la función <b>setup</b> y aceptaste los permisos (deben aparecer las pestañas Base_OS y Evidencias en la hoja).<br>
@@ -1814,17 +1863,17 @@ function fechaSel() { if (typeof misSel === 'number') return fechaClave(misSel);
 async function renderMisOS(forzar) {
   const el = $('#misTec'), hola = $('#holaCard'); if (!el) return;
   const old = $('#misCard'); if (old) old.hidden = true;
-  if (!cfg.tecnico) { el.innerHTML = ''; hola.innerHTML = ''; $('#pendTec').innerHTML = ''; return; }
+  if (!tecVista()) { el.innerHTML = ''; hola.innerHTML = ''; $('#pendTec').innerHTML = ''; return; }
   if (tabTec === 'os') renderPendientes(); else renderDesempeno();
-  const f = fechaSel(), k = cfg.tecnico + '|' + f;
-  const nombre = (cfg.nombre || cfg.tecnico).split(' ')[0];
+  const f = fechaSel(), k = tecVista() + '|' + f;
+  const nombre = esCoord() ? tecVista().split(' ').slice(0, 2).join(' ') : (cfg.nombre || tecVista()).split(' ')[0];
   const otro = typeof misSel === 'string';
   const dias = `<div class="diasel" id="misSeg">${[[-1, 'Ayer'], [0, 'Hoy'], [1, 'Mañana']].map(([o, t]) => `<button data-mis="${o}" class="${o === misSel ? 'on' : ''}">${t}</button>`).join('')}<button data-mis="otro" class="${otro ? 'on' : ''}">📅 Otro</button>
     ${otro ? `<input type="date" id="misFecha" value="${esc(misSel)}" max="${new Date().toISOString().slice(0, 10)}">` : ''}</div>`;
   const pintar = (r, nota) => {
     const xs = (r.ordenes || []).slice().sort((a, b) => (fechaDe(a.fechaAsignacion) || 0) - (fechaDe(b.fechaAsignacion) || 0));
     const verdes = xs.filter(o => semaforoDe(o).semaforo === 'verde').length, conEv = xs.filter(o => o.capturas).length, pct = xs.length ? Math.round(conEv / xs.length * 100) : 0;
-    hola.innerHTML = `<div class="hola"><b>Hola, ${esc(nombre)} 👋</b><span>${misSel === 0 ? 'Tus órdenes de hoy' : misSel === -1 ? 'Tus órdenes de ayer' : misSel === 1 ? 'Tus órdenes de mañana' : 'Tus órdenes del'} · ${f}</span>
+    hola.innerHTML = `<div class="hola"><b>${esCoord() ? '👀 Viendo a ' + esc(tecVista()) : 'Hola, ' + esc(nombre) + ' 👋'}</b>${esCoord() ? '<button class="yo" style="position:absolute;right:12px;top:12px" data-salirvista>✕ Salir</button>' : ''}<span>${misSel === 0 ? 'Tus órdenes de hoy' : misSel === -1 ? 'Tus órdenes de ayer' : misSel === 1 ? 'Tus órdenes de mañana' : 'Tus órdenes del'} · ${f}</span>
       <div class="prog"><i style="width:${pct}%"></i></div>
       <div class="meta"><span>📋 ${xs.length} OS</span><span>🟢 ${verdes} terminada${verdes === 1 ? '' : 's'}</span><span>🟡 ${xs.length - verdes} sin completar</span><span>📸 ${conEv} con evidencia</span></div></div>`;
     el.innerHTML = dias + (nota || '') + (xs.length ? xs.map(osCardHTML).join('')
@@ -1835,7 +1884,7 @@ async function renderMisOS(forzar) {
   hola.innerHTML = `<div class="hola"><b>Hola, ${esc(nombre)} 👋</b><span>Cargando tus órdenes…</span></div>`;
   el.innerHTML = dias + '<div class="card vacio"><b>⏳</b>Cargando…</div>';
   try {
-    const r = await api('misOS', { tecnico: cfg.tecnico, fecha: f });
+    const r = await api('misOS', { tecnico: tecVista(), fecha: f });
     misCache[k] = { r }; LSset('d29_mis', { k, r, t: Date.now() }); pintar(r);
   } catch (e) {
     const c = LSget('d29_mis');
@@ -1846,10 +1895,10 @@ async function renderMisOS(forzar) {
 /* ---- Evidencias pendientes: todo servicio asignado (compensaciones o seguimiento) sin captura ---- */
 async function renderPendientes() {
   const el = $('#pendTec'); if (!el) return;
-  if (!cfg.tecnico || tabTec !== 'os') { el.innerHTML = ''; return; }
+  if (!tecVista() || tabTec !== 'os') { el.innerHTML = ''; return; }
   try {
-    const r = await api('pendientes', { tecnico: cfg.tecnico, dias: 15 }), xs = r.pendientes || [];
-    LSset('d29_pend_tec', { t: cfg.tecnico, xs });
+    const r = await api('pendientes', { tecnico: tecVista(), dias: 15 }), xs = r.pendientes || [];
+    LSset('d29_pend_tec', { t: tecVista(), xs });
     el.innerHTML = xs.length ? `<div class="pend"><h3>⚠️ Te faltan ${xs.length} evidencia${xs.length === 1 ? '' : 's'}</h3>
       <p>Servicios que se te asignaron en los últimos 15 días y que no tienen ninguna evidencia. Todos se deben subir.</p>
       ${xs.map(p => `<div class="it"><div><b>${esc(p.os)}</b><small>${esc(p.dia)} · ${esc([p.tipo, p.subtipo].filter(Boolean).join(' / '))}</small>
@@ -1858,7 +1907,7 @@ async function renderPendientes() {
       : `<div class="pend ok"><h3>✅ Estás al día</h3><p style="color:var(--ok)">Todos tus servicios asignados de los últimos 15 días tienen evidencia.</p></div>`;
   } catch (e) {
     const c = LSget('d29_pend_tec');
-    el.innerHTML = c && c.t === cfg.tecnico && c.xs.length ? `<div class="pend"><h3>⚠️ Te faltan ${c.xs.length} evidencias</h3><p>Sin conexión: es la última lista guardada.</p></div>` : '';
+    el.innerHTML = c && c.t === tecVista() && c.xs.length ? `<div class="pend"><h3>⚠️ Te faltan ${c.xs.length} evidencias</h3><p>Sin conexión: es la última lista guardada.</p></div>` : '';
   }
 }
 /* ---- Mi desempeño: lo calcula el tablero con la bitácora, el Cierre diario y las compensaciones ---- */
@@ -1872,8 +1921,8 @@ async function renderDesempeno() {
   const el = $('#desTec'); if (!el) return;
   el.innerHTML = '<div class="card vacio"><b>⏳</b>Cargando tu desempeño…</div>';
   let r;
-  try { r = await api('stats', { tecnico: cfg.tecnico }); LSset('d29_stats', { t: cfg.tecnico, r }); }
-  catch (e) { const c = LSget('d29_stats'); if (c && c.t === cfg.tecnico) r = c.r; else { el.innerHTML = `<div class="note err">${esc(e.message)}</div>`; return; } }
+  try { r = await api('stats', { tecnico: tecVista() }); LSset('d29_stats', { t: tecVista(), r }); }
+  catch (e) { const c = LSget('d29_stats'); if (c && c.t === tecVista()) r = c.r; else { el.innerHTML = `<div class="note err">${esc(e.message)}</div>`; return; } }
   const d = r.datos;
   if (!d) { el.innerHTML = '<div class="card vacio"><b>📊</b>Todavía no hay datos de desempeño para ti. Se actualizan solos desde el tablero de coordinación.</div>'; return; }
   const meses = Object.keys(d.meses || {}).sort(); if (!mesSel || !d.meses[mesSel]) mesSel = meses[meses.length - 1];
@@ -1891,6 +1940,11 @@ async function renderDesempeno() {
         <div><b>${M.empresariales || 0}</b><span>Empresariales</span></div><div><b>${M.diasEnMeta || 0} / ${M.diasTrabajados || 0}</b><span>Días en meta / trabajados</span></div>
         <div class="${M.reincidencias ? 'ex' : 'ok'}"><b>${M.reincidencias || 0}</b><span>Reincidencias (${M.pctReinc || 0}%)</span></div></div>
       ${(M.porDia || []).length ? `<div class="dias">${M.porDia.map(([dd, n]) => `<i class="${n >= meta ? 'm' : ''}" style="height:${Math.round(n / maxD * 100)}%" title="${esc(dd)}: ${n}"><span>${n}</span></i>`).join('')}</div><p class="hint" style="margin:6px 0 0">Cierres por día · verde = en meta (${meta} o más)</p>` : ''}</div>
+    ${(() => { const T = (d.tiempos || []).find(x => x.mes === mesSel) || (d.tiempos || [])[d.tiempos ? d.tiempos.length - 1 : 0]; if (!T || !T.mio || !T.mio.n) return '';
+      const fila = (l, k) => { const m = T.mio[k], g = T.geocerca[k], ds = T.distrito[k]; const c = m == null || g == null ? '' : m <= g ? 'mejor' : m > g * 1.25 ? 'peor' : '';
+        return `<tr><td>${l}</td><td class="${c}">${minTxt(m)}</td><td>${minTxt(g)}</td><td>${minTxt(ds)}</td></tr>`; };
+      return `<div class="card"><h3>⏱️ Mis tiempos promedio</h3><p class="hint" style="margin:0 0 6px">De las ${T.mio.n} asignaciones del mes en el reporte de compensaciones. Verde = mejor que tu geocerca, rojo = 25% o más lento.</p>
+        <table class="tiempos"><tr><th></th><th>Tú</th><th>Geocerca</th><th>Distrito</th></tr>${fila('🚗 Tránsito (camino)', 'transito')}${fila('🏠 En sitio antes de trabajar', 'sitio')}${fila('🛠️ Trabajo', 'trabajo')}${fila('⏱️ Asignación → llegada', 'atencion')}</table></div>`; })()}
     ${pctBar(M.porServicio, '🧰 % de cierres por tipo de servicio')}
     ${pctBar(M.porGeocerca, '📍 % de cierres por geocerca')}
     <div class="card"><h3>🔁 Reincidencias ${re.length ? `(${re.length})` : ''}</h3>
@@ -1904,21 +1958,87 @@ async function renderDesempeno() {
 function setTabTec(t) {
   tabTec = t; document.querySelectorAll('#tabsTec button').forEach(b => b.classList.toggle('on', b.dataset.tabtec === t));
   $('#misTec').hidden = t !== 'os'; $('#desTec').hidden = t !== 'des';
-  document.querySelectorAll('#homeSeg, #panelNuevo, #panelConsulta').forEach(x => { if (cfg.tecnico) x.style.display = t === 'os' ? '' : 'none'; });
+  document.querySelectorAll('#homeSeg, #panelNuevo, #panelConsulta').forEach(x => { if (tecVista()) x.style.display = t === 'os' ? '' : 'none'; });
   if (t === 'des') { $('#pendTec').innerHTML = ''; renderDesempeno(); } else renderPendientes();
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-tabtec]'); if (t) { setTabTec(t.dataset.tabtec); return; }
   const m = e.target.closest('[data-mes]'); if (m) { mesSel = m.dataset.mes; renderDesempeno(); }
 });
+/* ---- Rol: técnico (solo ve lo suyo) o coordinación (con clave, explora a todos) ---- */
+let verTec = '';
+function esCoord() { return cfg.rol === 'coord' && !!cfg.coordOk; }
+function tecVista() { return esCoord() ? verTec : cfg.tecnico; }
+async function pedirClaveCoord(motivo) {
+  const k = (prompt(motivo + '\nEscribe la clave de coordinación:') || '').trim(); if (!k) return false;
+  busy('Validando clave…');
+  try { await api('validarCoord', {}, { admin: k }); cfg.admin = k; cfg.coordOk = true; LSset('d29_cfg', cfg); return true; }
+  catch (e) { toast(e.message, 4000); return false; } finally { busy(null); }
+}
+/* ---- Banner: OS en curso con su tiempo por estado ---- */
+let actualTimer = null;
+function minTxt(m) { if (m == null) return '—'; m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min' : m + ' min'; }
+function actualHTML(d, pub) {
+  if (!d) return '';
+  const extra = pub ? Math.max(0, (Date.now() - new Date(pub).getTime()) / 60000) : 0;
+  const a = d.actual;
+  if (!a) return `<div class="actual libre"><b>🟢 Sin OS en curso</b><span>${d.terminadasHoy || 0} terminada(s) hoy · ${d.pendientesHoy || 0} pendiente(s) por atender</span></div>`;
+  const etapas = (a.etapas || []).map(e => Object.assign({}, e, { min: (e.min || 0) + (e.enCurso ? extra : 0) }));
+  const total = a.minTotal != null ? a.minTotal + extra : null;
+  const tono = total == null ? '' : a.limEx != null && total > a.limEx ? 'ex' : a.limAl != null && total > a.limAl ? 'al' : 'ok';
+  const suma = etapas.reduce((x, e) => x + e.min, 0) || 1, color = { 'Tránsito': '#783B78', 'Sitio': '#03AD5C', 'Trabajo': '#2D85DC' };
+  return `<div class="actual ${tono}"><div class="r1"><b>🚚 OS en curso · ${esc(a.os)}</b><span class="est-ch">${esc(a.estado)}</span></div>
+    <div class="sub">${esc([a.tipo, a.subtipo].filter(Boolean).join(' / '))}${a.cliente ? ' · ' + esc(a.cliente) : ''}</div>
+    ${etapas.length ? `<div class="barra-et">${etapas.map(e => `<i style="width:${Math.max(8, e.min / suma * 100)}%;background:${color[e.k]}">${e.min >= 1 ? Math.round(e.min) : ''}</i>`).join('')}</div>
+      <div class="ley">${etapas.map(e => `<span><i style="background:${color[e.k]}"></i>${e.k}: <b>${minTxt(e.min)}</b>${e.enCurso ? ' ⏱️' : ''}</span>`).join('')}</div>`
+      : `<div class="ley"><span>${esc(a.estado)}: <b>${minTxt(total)}</b> desde la asignación</span></div>`}
+    <div class="tot">Total desde la asignación: <b>${minTxt(total)}</b>${a.limEx != null ? ` · límite ${minTxt(a.limEx)}` : ''}${tono === 'ex' ? ' · <b>pasado de tiempo</b>' : tono === 'al' ? ' · <b>en alerta</b>' : ''}</div>
+    <div class="pie">${d.terminadasHoy || 0} terminada(s) hoy · ${d.pendientesHoy || 0} más por atender · actualizado ${pub ? new Date(pub).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) : ''}</div></div>`;
+}
+async function renderActual() {
+  const el = $('#actualTec'); if (!el) return;
+  const t = tecVista(); if (!t || tabTec !== 'os') { el.innerHTML = ''; return; }
+  try { const r = await api('actual', { tecnico: t }); el.innerHTML = actualHTML(r.datos, r.publicado); }
+  catch (e) { el.innerHTML = ''; }
+  clearTimeout(actualTimer); actualTimer = setTimeout(() => { if (cur === 'home') renderActual(); }, 60000);
+}
+/* ---- Coordinación: todos los técnicos con su OS en curso ---- */
+async function renderEquipo() {
+  const el = $('#equipo'); if (!el) return;
+  if (!esCoord() || verTec) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="card vacio"><b>⏳</b>Cargando técnicos…</div>';
+  let act = [], lista = [];
+  try { const [a, t] = await Promise.all([api('actual', {}), api('tecnicos')]); act = a.datos || []; lista = t.detalle || (t.tecnicos || []).map(x => ({ tec: x, geo: '' })); }
+  catch (e) { el.innerHTML = `<div class="note err">${esc(e.message)}</div>`; return; }
+  const porT = {}; act.forEach(d => porT[normB(d.tec)] = d);
+  const orden = { 'En trabajo': 1, 'En sitio': 2, 'En tránsito': 3, 'Sin flujo': 4, 'Asignada': 5 };
+  let g0 = null, html = '';
+  lista.slice().sort((a, b) => String(a.geo).localeCompare(String(b.geo)) || (orden[(porT[normB(a.tec)] || {}).actual?.estado] || 9) - (orden[(porT[normB(b.tec)] || {}).actual?.estado] || 9) || a.tec.localeCompare(b.tec)).forEach(x => {
+    if (x.geo !== g0) { g0 = x.geo; html += `<div class="sect">📍 ${esc(g0 || 'Sin geocerca')}</div>`; }
+    const d = porT[normB(x.tec)], a = d && d.actual, extra = d && d.publicado ? (Date.now() - new Date(d.publicado).getTime()) / 60000 : 0;
+    const tot = a && a.minTotal != null ? a.minTotal + extra : null, tono = !a ? 'libre' : a.limEx != null && tot > a.limEx ? 'ex' : a.limAl != null && tot > a.limAl ? 'al' : 'ok';
+    html += `<button class="eq ${tono}" data-ver="${esc(x.tec)}"><b>${esc(x.tec)}</b><span>${a ? `${esc(a.estado)} · ${esc(a.os)} · ${minTxt(tot)}` : 'Sin OS en curso'}${d ? ` · ✅ ${d.terminadasHoy || 0} hoy` : ''}</span></button>`;
+  });
+  el.innerHTML = `<div class="card"><h3>👥 Técnicos · toca uno para ver todo lo suyo</h3><p class="hint" style="margin:0">Rojo = pasado de tiempo · ámbar = en alerta · verde = en tiempo · gris = sin OS en curso.</p>${html}</div>`;
+}
+document.addEventListener('click', async e => {
+  const v = e.target.closest('[data-ver]'); if (v) { verTec = v.dataset.ver; misCache = {}; misSel = 0; tabTec = 'os'; go('home'); return; }
+  if (e.target.closest('[data-salirvista]')) { verTec = ''; misCache = {}; go('home'); }
+});
 /* ---- Rol: técnico o coordinación ---- */
 function pintarRol() {
-  const coord = !cfg.tecnico;
+  const coord = esCoord();
   document.body.classList.toggle('es-coord', coord);
-  const y = $('#btnYo'); if (y) { y.hidden = !cfg.tecnico && !cfg.nombre; y.textContent = '👤 ' + ((cfg.tecnico || cfg.nombre || '').split(' ').slice(0, 2).join(' ')); }
+  document.body.classList.toggle('viendo', esCoord() && !!verTec);
+  if (cur === 'home') { renderEquipo(); renderActual(); }
+  const ct = $('#cfgTecnico'); if (ct) { ct.readOnly = cfg.rol === 'tec' && !esCoord(); ct.title = ct.readOnly ? 'Para cambiar de técnico toca tu nombre arriba (pide la clave de coordinación)' : ''; }
+  const y = $('#btnYo'); if (y) { y.hidden = !cfg.tecnico && !cfg.nombre; y.textContent = esCoord() ? '🧑‍💼 Coordinación' : '👤 ' + ((cfg.tecnico || cfg.nombre || '').split(' ').slice(0, 2).join(' ')); if (esCoord()) y.hidden = false; }
   const t = document.querySelector('#panelNuevo .card h3'); if (t) t.textContent = cfg.tecnico ? '🔢 ¿Otra OS que no está en tu lista?' : '📝 Nuevo registro';
 }
-$('#btnYo').onclick = () => go('quien');
+$('#btnYo').onclick = async () => {
+  if (cfg.tecnico && !esCoord() && !cfg.coordOk) { if (!(await pedirClaveCoord('Solo coordinación puede cambiar el técnico de este teléfono.'))) return; }
+  go('quien');
+};
 let tecLista = null, tecDetalle = null, tecPiloto = null;
 async function pintarQuien() {
   const el = $('#quienLista');
@@ -1935,11 +2055,12 @@ async function pintarQuien() {
 $('#quienQ').addEventListener('input', pintarQuien);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-soy]'); if (!b) return;
-  cfg.tecnico = b.dataset.soy; if (!cfg.nombre) cfg.nombre = b.dataset.soy; cfg.rol = 'tec'; LSset('d29_cfg', cfg);
+  cfg.tecnico = b.dataset.soy; if (!cfg.nombre || cfg.nombre === cfg.tecnicoPrev) cfg.nombre = b.dataset.soy; cfg.tecnicoPrev = b.dataset.soy; cfg.rol = 'tec'; cfg.coordOk = false; verTec = ''; LSset('d29_cfg', cfg);
   misCache = {}; misSel = 0; toast('Listo, ' + cfg.tecnico.split(' ')[0] + '. Estas son tus órdenes.'); go('home');
 });
-$('#btnSoyCoord').onclick = () => {
-  cfg.tecnico = ''; cfg.rol = 'coord';
+$('#btnSoyCoord').onclick = async () => {
+  if (!cfg.coordOk && !(await pedirClaveCoord('Entrar como coordinación permite ver a todos los técnicos.'))) return;
+  cfg.tecnico = ''; cfg.rol = 'coord'; verTec = '';
   if (!cfg.nombre) { const n = (prompt('Tu nombre (aparece como "Capturó"):') || '').trim(); if (n) cfg.nombre = n; }
   LSset('d29_cfg', cfg); go('home');
 };
@@ -2086,7 +2207,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ======================== INICIO ======================== */
 history.replaceState({ v: 'home' }, '', '#home');
 go('home', false);
-if (!cfg.tecnico && !cfg.rol && !demo()) go('quien');
+if (faltaNombre()) go('quien', false);
 recuperarDemo().then(() => { pintarPendientes(); setTimeout(() => sincronizar(), 1200); });
 cargarConfig();
 
