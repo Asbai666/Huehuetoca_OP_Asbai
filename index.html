@@ -237,7 +237,13 @@ body{font-size:16px}
 .hola .prog i{display:block;height:100%;background:var(--c-g);border-radius:99px;transition:width .4s}
 .hola .meta{display:flex;gap:14px;margin-top:8px;font-size:14px;font-weight:700;flex-wrap:wrap}
 .oscard{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c-y);border-radius:var(--r);padding:14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.oscard.hecha{border-left-color:var(--ok)}.oscard.iloc{border-left-color:var(--err)}
+.oscard.verde{border-left-color:#16a34a}.oscard.amarillo{border-left-color:var(--c-y)}
+.oscard .sem{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
+.oscard .sem.verde{background:#16a34a;box-shadow:0 0 0 3px #dcfce7}.oscard .sem.amarillo{background:var(--c-y);box-shadow:0 0 0 3px #fff3d6}
+.oscard .paso{margin-top:10px;font-size:15px;font-weight:800}
+.oscard .evi{margin-top:6px;font-size:14px;font-weight:700}.oscard .evi.si{color:var(--ok)}.oscard .evi.otro{color:var(--tp)}.oscard .evi.no{color:var(--err)}
+.oscard .alerta{margin-top:8px;background:#fff3e0;color:var(--warn);border-radius:9px;padding:8px 10px;font-size:14px;font-weight:700}
+.oscard .dia{font-size:12.5px;color:var(--mute);margin-top:4px}
 .oscard .r1{display:flex;align-items:center;gap:10px}
 .oscard .hora{font-size:22px;font-weight:900;color:var(--tp-d);min-width:62px}
 .oscard .tipo{font-size:14px;font-weight:800;color:var(--tp);text-transform:uppercase;letter-spacing:.3px;flex:1;min-width:0}
@@ -251,7 +257,8 @@ body{font-size:16px}
 .oscard .acts .btn{min-height:56px;font-size:16.5px}
 .oscard .acts .btn.ico{font-size:24px;padding:0}
 .oscard .acts .btn.dis{opacity:.35;pointer-events:none}
-.diasel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.diasel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
+.diasel input{grid-column:1/-1;font-size:16px}
 .diasel button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 4px;font:inherit;font-weight:800;font-size:15px;color:var(--mute)}
 .diasel button.on{background:var(--tp);border-color:var(--tp);color:#fff}
 .otra{display:flex;gap:8px}
@@ -1335,7 +1342,7 @@ function resConsultaHTML(os, g, principal) {
   return `<div class="card" style="padding:12px${principal ? ';border:2px solid var(--tp)' : ''}">
     <div class="rh"><b style="font-size:17px">${esc(os)}</b>${g.base ? `<em class="when ${w.k}">${w.txt}</em>` : ''}
       <small style="display:block;color:var(--mute)">${esc([b.tipo, b.subtipo].filter(Boolean).join(' / ')) || (g.base ? '' : '⚠️ No está en la base de la bitácora')}</small></div>
-    ${g.base ? `<dl class="kv">${fila('Agenda', esc(b.fechaAsignacion))}${fila('Estatus', esc(b.estatus))}${fila('Titular', esc(b.titular))}${fila('Técnico', esc(b.tecnico))}${fila('Supervisor', esc(b.supervisor))}${fila('Geocerca', esc(b.geocerca))}
+    ${g.base ? `<dl class="kv">${fila('Agenda', esc(b.fechaAsignacion))}${fila('Estatus', esc(b.estatus))}${fila('Última alerta', esc(b.motivo))}${fila('Titular', esc(b.titular))}${fila('Técnico', esc(b.tecnico))}${fila('Supervisor', esc(b.supervisor))}${fila('Geocerca', esc(b.geocerca))}
       ${fila('Lat, Long', b.coords ? `<a href="${esc(navUrl(b.lat, b.lng))}" target="_blank" rel="noopener">${esc(b.coords)}</a>` : '')}</dl>` : ''}
     ${n ? `<details class="evs"${principal ? ' open' : ''}><summary>📁 Evidencias guardadas (${n})</summary><div class="in">${g.caps.map(capHTML).join('')}</div></details>`
         : '<p class="hint" style="margin:10px 0 0">Sin evidencias guardadas.</p>'}
@@ -1636,7 +1643,7 @@ const CLUSTER_TO_GEOCERCA = {
 };
 const BIT_MAP = { 'cuenta': 'cuenta', 'os': 'os', 'nombre tecnico': 'tecnico', 'tipo': 'tipo', 'subtipo': 'subtipo', 'cluster': 'cluster',
   'latitud': 'lat', 'longitud': 'lon', 'fecha ultima agenda': 'fecha', 'estatus': 'estatus',
-  'nombre cliente': 'titular', 'distrito': 'distrito', 'nombre supervisor': 'supervisor', 'turno ultima agenda': 'turno' };
+  'nombre cliente': 'titular', 'distrito': 'distrito', 'nombre supervisor': 'supervisor', 'turno ultima agenda': 'turno', 'motivo': 'motivo', 'estado': 'estado' };
 const SUPERVISOR_POR_GEOCERCA = {
   'TEPEJI G': 'Luis Anselmo, Luis Meneses', 'HUEHUETOCA G': 'Luis Anselmo, Luis Meneses',
   'ZUMPANGO G': 'Ricardo Peralta', 'JALTENCO G': 'Ricardo Peralta', 'TEQUIXQUIAC': 'Ricardo Peralta',
@@ -1680,7 +1687,7 @@ $('#inBit').onchange = async e => {
       Object.entries(cm).forEach(([j, k]) => { if (k === 'telCliente') { const t = String(raw[j] == null ? '' : raw[j]).trim(); if (t && !tels.includes(t)) tels.push(t); } else r[k] = raw[j]; });
       if (!String(r.os || '').replace(/\D/g, '')) continue;
       r.cuenta = String(r.cuenta == null ? '' : r.cuenta).trim();
-      ['tecnico', 'tipo', 'subtipo', 'cluster', 'estatus', 'titular', 'distrito', 'supervisor', 'turno', 'telTecnico'].forEach(k => r[k] = String(r[k] == null ? '' : r[k]).trim());
+      ['tecnico', 'tipo', 'subtipo', 'cluster', 'estatus', 'titular', 'distrito', 'supervisor', 'turno', 'telTecnico', 'motivo', 'estado'].forEach(k => r[k] = String(r[k] == null ? '' : r[k]).trim());
       r.telCliente = tels.join(' / ');
       r.fecha = fechaBit(r.fecha);
       r.geocerca = CLUSTER_TO_GEOCERCA[r.cluster.toUpperCase()] || (r.cluster ? 'TULA' : 'Sin cluster');
@@ -1743,39 +1750,58 @@ $('#btnPing').onclick = async () => {
 
 /* ======================== MIS OS DE HOY ======================== */
 let misDia = 0, misCache = {};
+function fechaISO(off) { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+document.addEventListener('change', e => { if (e.target && e.target.id === 'misFecha' && e.target.value) { misSel = e.target.value; renderMisOS(); } });
 function fechaClave(off) { const d = new Date(); d.setDate(d.getDate() + off); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`; }
 const ICONO_TIPO = o => { const k = flujoDe(o); return k ? FLUJOS[k].icon : '📋'; };
-function estadoOS(o) {
-  if (/ILOCALIZABLE/i.test(o.ultimoFlujo || '')) return { c: 'iloc', e: 'no', t: '📵 Ilocalizable' };
-  if (o.capturas) return { c: 'hecha', e: 'ok', t: '✅ Con evidencia' };
-  return { c: '', e: 'pen', t: '⏳ Falta evidencia' };
+function semaforoDe(o) {
+  if (o.resultado) return o.resultado;
+  const est = normB(o.estatus);
+  if (/terminad|complet/.test(est)) return { semaforo: 'verde', txt: '✅ Terminada', ultimaAlerta: o.motivo || '' };
+  if (/cancel/.test(est)) return { semaforo: 'amarillo', txt: '⛔ Cancelada', ultimaAlerta: o.motivo || '' };
+  return { semaforo: 'amarillo', txt: '⏳ No se completó' + (o.estatus ? ' · ' + o.estatus : ''), ultimaAlerta: o.motivo || '' };
+}
+function eviDe(o) {
+  if (!o.capturas) return { c: 'no', t: '❌ No has subido evidencia de este servicio' };
+  if (o.evidenciaMia === false) return { c: 'otro', t: `📸 Tiene evidencia (${esc(o.ultimoFlujo || '')}), pero no la subiste tú` };
+  return { c: 'si', t: `✅ Evidencia subida · ${esc(o.ultimoFlujo || '')}${o.ultimaCaptura ? ' · ' + esc(o.ultimaCaptura) : ''}` };
 }
 function osCardHTML(o) {
-  const st = estadoOS(o), hora = (String(o.fechaAsignacion || '').split(' ')[1] || '').slice(0, 5) || (o.turno || '—');
+  const r = semaforoDe(o), ev = eviDe(o), hora = (String(o.diaAgenda || o.fechaAsignacion || '').split(' ')[1] || '').slice(0, 5) || (o.turno || '—');
   const tel = telsDe(o.telCliente)[0], nav = okNum(o.lat) && okNum(o.lng) ? navUrl(o.lat, o.lng) : '';
-  return `<div class="oscard ${st.c}">
-    <div class="r1"><span class="hora">${esc(hora)}</span><span class="tipo">${ICONO_TIPO(o)} ${esc(o.tipo || 'Orden')}<small>${esc(o.subtipo || '')}</small></span><span class="est ${st.e}">${st.t}</span></div>
+  const alerta = r.ultimaAlerta || o.diaMotivo || o.motivo || '';
+  const pasado = misSel !== 0 && misSel !== 1;
+  return `<div class="oscard ${r.semaforo}">
+    <div class="r1"><span class="hora">${esc(hora)}</span><span class="tipo">${ICONO_TIPO(o)} ${esc(o.tipo || 'Orden')}<small>${esc(o.subtipo || '')}</small></span></div>
     <div class="cli">${esc(o.titular || 'Cliente sin nombre en la base')}</div>
-    <div class="det"><span class="os">${esc(o.os)}</span>${o.geocerca ? ' · ' + esc(o.geocerca) : ''}${o.estatus ? ' · ' + esc(o.estatus) : ''}</div>
+    <div class="det"><span class="os">${esc(o.os)}</span>${o.geocerca ? ' · ' + esc(o.geocerca) : ''}</div>
+    <div class="paso"><span class="sem ${r.semaforo}"></span>${esc(r.txt)}</div>
+    ${o.diaEstatus && normB(o.diaEstatus) !== normB(o.estatus) ? `<div class="dia">Ese día estaba: ${esc(o.diaEstatus)}${o.diaMotivo ? ' · ' + esc(o.diaMotivo) : ''}</div>` : ''}
+    <div class="evi ${ev.c}">${ev.t}</div>
+    ${alerta && r.semaforo !== 'verde' ? `<div class="alerta">⚠️ Última alerta: ${esc(alerta)}</div>` : ''}
     <div class="acts">
-      <button class="btn big" data-mis-os="${esc(o.os)}">${o.capturas ? '📸 Otra evidencia' : '📸 Capturar evidencia'}</button>
+      <button class="btn big" data-mis-os="${esc(o.os)}">${o.capturas ? '📸 Otra evidencia' : pasado ? '📸 Subir evidencia' : '📸 Capturar evidencia'}</button>
       <a class="btn sec ico${tel ? '' : ' dis'}" href="${tel ? 'tel:' + tel : '#'}" aria-label="Llamar al cliente">📞</a>
       <a class="btn sec ico${nav ? '' : ' dis'}" href="${nav || '#'}" target="_blank" rel="noopener" aria-label="Cómo llegar">🧭</a>
     </div></div>`;
 }
+let misSel = 0;   // -1 ayer, 0 hoy, 1 mañana o una fecha 'aaaa-mm-dd'
+function fechaSel() { if (typeof misSel === 'number') return fechaClave(misSel); const [y, m, d] = misSel.split('-'); return `${d}/${m}/${y}`; }
 async function renderMisOS(forzar) {
   const el = $('#misTec'), hola = $('#holaCard'); if (!el) return;
   const old = $('#misCard'); if (old) old.hidden = true;
   if (!cfg.tecnico) { el.innerHTML = ''; hola.innerHTML = ''; return; }
-  const f = fechaClave(misDia), k = cfg.tecnico + '|' + f;
+  const f = fechaSel(), k = cfg.tecnico + '|' + f;
   const nombre = (cfg.nombre || cfg.tecnico).split(' ')[0];
-  const dias = `<div class="diasel" id="misSeg">${[[-1, 'Ayer'], [0, 'Hoy'], [1, 'Mañana']].map(([o, t]) => `<button data-mis="${o}" class="${o === misDia ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const otro = typeof misSel === 'string';
+  const dias = `<div class="diasel" id="misSeg">${[[-1, 'Ayer'], [0, 'Hoy'], [1, 'Mañana']].map(([o, t]) => `<button data-mis="${o}" class="${o === misSel ? 'on' : ''}">${t}</button>`).join('')}<button data-mis="otro" class="${otro ? 'on' : ''}">📅 Otro</button>
+    ${otro ? `<input type="date" id="misFecha" value="${esc(misSel)}" max="${new Date().toISOString().slice(0, 10)}">` : ''}</div>`;
   const pintar = (r, nota) => {
     const xs = (r.ordenes || []).slice().sort((a, b) => (fechaDe(a.fechaAsignacion) || 0) - (fechaDe(b.fechaAsignacion) || 0));
-    const hechas = xs.filter(o => o.capturas).length, pct = xs.length ? Math.round(hechas / xs.length * 100) : 0;
-    hola.innerHTML = `<div class="hola"><b>Hola, ${esc(nombre)} 👋</b><span>${misDia === 0 ? 'Tus órdenes de hoy' : misDia < 0 ? 'Tus órdenes de ayer' : 'Tus órdenes de mañana'} · ${f}</span>
+    const verdes = xs.filter(o => semaforoDe(o).semaforo === 'verde').length, conEv = xs.filter(o => o.capturas).length, pct = xs.length ? Math.round(conEv / xs.length * 100) : 0;
+    hola.innerHTML = `<div class="hola"><b>Hola, ${esc(nombre)} 👋</b><span>${misSel === 0 ? 'Tus órdenes de hoy' : misSel === -1 ? 'Tus órdenes de ayer' : misSel === 1 ? 'Tus órdenes de mañana' : 'Tus órdenes del'} · ${f}</span>
       <div class="prog"><i style="width:${pct}%"></i></div>
-      <div class="meta"><span>📋 ${xs.length} OS</span><span>✅ ${hechas} con evidencia</span><span>⏳ ${xs.length - hechas} pendiente${xs.length - hechas === 1 ? '' : 's'}</span></div></div>`;
+      <div class="meta"><span>📋 ${xs.length} OS</span><span>🟢 ${verdes} terminada${verdes === 1 ? '' : 's'}</span><span>🟡 ${xs.length - verdes} sin completar</span><span>📸 ${conEv} con evidencia</span></div></div>`;
     el.innerHTML = dias + (nota || '') + (xs.length ? xs.map(osCardHTML).join('')
       : `<div class="card vacio"><b>📭</b>No tienes OS con agenda el ${f}.<br><small>Si te asignaron una orden nueva, escribe su número abajo.</small></div>`)
       + `<button class="btn ghost block" data-act-mis="recargar">↻ Actualizar mi lista</button>`;
@@ -1814,7 +1840,7 @@ $('#quienQ').addEventListener('input', pintarQuien);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-soy]'); if (!b) return;
   cfg.tecnico = b.dataset.soy; if (!cfg.nombre) cfg.nombre = b.dataset.soy; cfg.rol = 'tec'; LSset('d29_cfg', cfg);
-  misCache = {}; misDia = 0; toast('Listo, ' + cfg.tecnico.split(' ')[0] + '. Estas son tus órdenes.'); go('home');
+  misCache = {}; misSel = 0; toast('Listo, ' + cfg.tecnico.split(' ')[0] + '. Estas son tus órdenes.'); go('home');
 });
 $('#btnSoyCoord').onclick = () => {
   cfg.tecnico = ''; cfg.rol = 'coord';
@@ -1822,7 +1848,7 @@ $('#btnSoyCoord').onclick = () => {
   LSset('d29_cfg', cfg); go('home');
 };
 document.addEventListener('click', e => {
-  const s = e.target.closest('[data-mis]'); if (s) { misDia = +s.dataset.mis; renderMisOS(); return; }
+  const s = e.target.closest('[data-mis]'); if (s) { misSel = s.dataset.mis === 'otro' ? (typeof misSel === 'string' ? misSel : fechaISO(-2)) : +s.dataset.mis; renderMisOS(); return; }
   const o = e.target.closest('[data-mis-os]'); if (o) { abrirNuevo(o.dataset.misOs); return; }
   const r = e.target.closest('[data-act-mis="recargar"]'); if (r) renderMisOS(true);
 });
