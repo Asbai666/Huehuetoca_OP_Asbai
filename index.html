@@ -226,7 +226,70 @@ pre.wa{white-space:pre-wrap;word-break:break-word;background:#e8f8ee;border:1px 
 .modos button.on small{color:#e3f3fb}
 .res .acciones{display:flex;gap:8px;margin-top:10px}
 .foot{text-align:center;font-size:11.5px;color:var(--mute);margin-top:22px}
+
 .stick{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10}
+/* ===== Interfaz para técnico (v2026.12.05): letra grande, una acción principal por tarjeta ===== */
+body{font-size:16px}
+.hola{background:linear-gradient(120deg,var(--tp-d),#3c3f47);color:#fff;border-radius:var(--r);padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
+.hola::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--c-r) 0 20%,var(--c-y) 20% 40%,var(--c-g) 40% 60%,var(--c-c) 60% 80%,var(--c-p) 80% 100%)}
+.hola b{font-size:20px;display:block}.hola span{font-size:14px;opacity:.9}
+.hola .prog{height:10px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:12px;overflow:hidden}
+.hola .prog i{display:block;height:100%;background:var(--c-g);border-radius:99px;transition:width .4s}
+.hola .meta{display:flex;gap:14px;margin-top:8px;font-size:14px;font-weight:700;flex-wrap:wrap}
+.oscard{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c-y);border-radius:var(--r);padding:14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.oscard.verde{border-left-color:#16a34a}.oscard.amarillo{border-left-color:var(--c-y)}
+.oscard .sem{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
+.oscard .sem.verde{background:#16a34a;box-shadow:0 0 0 3px #dcfce7}.oscard .sem.amarillo{background:var(--c-y);box-shadow:0 0 0 3px #fff3d6}
+.oscard .paso{margin-top:10px;font-size:15px;font-weight:800}
+.oscard .evi{margin-top:6px;font-size:14px;font-weight:700}.oscard .evi.si{color:var(--ok)}.oscard .evi.otro{color:var(--tp)}.oscard .evi.no{color:var(--err)}
+.oscard .alerta{margin-top:8px;background:#fff3e0;color:var(--warn);border-radius:9px;padding:8px 10px;font-size:14px;font-weight:700}
+.oscard .dia{font-size:12.5px;color:var(--mute);margin-top:4px}
+.oscard .r1{display:flex;align-items:center;gap:10px}
+.oscard .hora{font-size:22px;font-weight:900;color:var(--tp-d);min-width:62px}
+.oscard .tipo{font-size:14px;font-weight:800;color:var(--tp);text-transform:uppercase;letter-spacing:.3px;flex:1;min-width:0}
+.oscard .tipo small{display:block;text-transform:none;letter-spacing:0;font-weight:600;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oscard .est{font-size:12.5px;font-weight:800;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.oscard .est.pen{background:#fff3e0;color:var(--warn)}.oscard .est.ok{background:#e6f4ee;color:var(--ok)}.oscard .est.no{background:#fdecec;color:var(--err)}
+.oscard .cli{font-size:17px;font-weight:800;margin:10px 0 2px}
+.oscard .det{font-size:14px;color:var(--mute)}
+.oscard .os{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;color:var(--ink);letter-spacing:.5px}
+.oscard .acts{display:grid;grid-template-columns:1fr 64px 64px;gap:8px;margin-top:12px}
+.oscard .acts .btn{min-height:56px;font-size:16.5px}
+.oscard .acts .btn.ico{font-size:24px;padding:0}
+.oscard .acts .btn.dis{opacity:.35;pointer-events:none}
+.diasel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
+.diasel input{grid-column:1/-1;font-size:16px}
+.diasel button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 4px;font:inherit;font-weight:800;font-size:15px;color:var(--mute)}
+.diasel button.on{background:var(--tp);border-color:var(--tp);color:#fff}
+.otra{display:flex;gap:8px}
+.quien .lista{max-height:56vh;overflow:auto;margin-top:10px}
+.quien .lista button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:15px 6px;font:inherit;font-size:17px;font-weight:700;color:var(--ink)}
+.quien .lista button:active{background:var(--tp-l)}
+.yo{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:13px;max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vacio{text-align:center;padding:22px 10px;color:var(--mute)}.vacio b{display:block;font-size:40px;margin-bottom:6px}
+.tabs-tec{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.tabs-tec button{border:0;border-radius:12px;padding:14px 6px;font:inherit;font-weight:800;font-size:16px;background:var(--tp-l);color:var(--tp)}
+.tabs-tec button.on{background:var(--tp-d);color:#fff}
+.pend{background:#fdecec;border:1.5px solid #f3b4b8;border-radius:var(--r);padding:14px;margin:0 0 12px}
+.pend h3{margin:0 0 4px;color:var(--err);font-size:17px}.pend p{margin:0 0 8px;font-size:14px;color:#7a1f24}
+.pend .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f3c9cc}
+.pend .it div{flex:1;min-width:0}.pend .it b{display:block;font-size:15.5px}.pend .it small{display:block;color:#7a1f24;font-size:13px}
+.pend .it .btn{min-height:48px;font-size:15px}
+.pend.ok{background:#e6f4ee;border-color:#b6e2cb}.pend.ok h3{color:var(--ok)}
+.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.kp div{background:#f6f8fb;border-radius:12px;padding:12px}.kp b{display:block;font-size:26px;line-height:1.1}.kp span{font-size:13px;color:var(--mute);font-weight:700}
+.kp .ok b{color:var(--ok)}.kp .al b{color:var(--warn)}.kp .ex b{color:var(--err)}
+.barra{margin-top:8px}.barra .f{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-top:8px}
+.barra .t{height:12px;background:#e7ecf1;border-radius:99px;overflow:hidden;margin-top:3px}.barra .t i{display:block;height:100%;background:var(--tp);border-radius:99px}
+.dias{display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:10px;border-bottom:1px solid var(--line)}
+.dias i{flex:1;background:var(--c-c);border-radius:3px 3px 0 0;position:relative;min-width:6px}.dias i.m{background:#16a34a}
+.dias i span{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:10px;font-style:normal;color:var(--mute)}
+.reinc{border-top:1px solid var(--line);padding:10px 0;font-size:14px}.reinc b{font-size:15px}.reinc small{display:block;color:var(--mute)}
+.mesel{display:flex;gap:6px;margin:6px 0 0}.mesel button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px;font:inherit;font-weight:800;color:var(--mute)}
+.mesel button.on{background:var(--tp);color:#fff;border-color:var(--tp)}
+.quien .grupo{font-size:12px;font-weight:800;letter-spacing:.8px;color:var(--mute);text-transform:uppercase;padding:14px 6px 4px}
+.coord{display:none}body.es-coord .coord{display:block}body.es-coord .solo-tec{display:none}
+
 </style>
 </head>
 <body>
@@ -237,18 +300,24 @@ pre.wa{white-space:pre-wrap;word-break:break-word;background:#e8f8ee;border:1px 
     <span id="logoSlot"></span>
     <div class="tx"><b>Totalplay · D29</b><span id="viewTitle">Distrito 29 Huehuetoca · Evidencias</span></div>
   </div>
+  <button class="yo" id="btnYo" hidden></button>
   <button class="cfg" id="btnCfg" aria-label="Ajustes">⚙️</button>
 </header>
 
 <main>
   <!-- ================= INICIO ================= -->
   <section class="view" id="v-home">
-    <div class="hero">
+    <div class="hero coord">
       <span id="heroLogo"></span>
       <p><b>Evaluación y evidencias de OS.</b><br><b>Nuevo registro</b> para evaluar y capturar una OS; <b>Consultar</b> para ver el historial y las evidencias de una OS o cuenta.</p>
     </div>
     <div id="modeNote"></div>
     <div id="draftNote"></div>
+    <div id="holaCard"></div>
+    <div class="tabs-tec solo-tec" id="tabsTec"><button class="on" data-tabtec="os">📋 Mis OS</button><button data-tabtec="des">📊 Mi desempeño</button></div>
+    <div id="pendTec"></div>
+    <div id="misTec"></div>
+    <div id="desTec" hidden></div>
     <div class="modos" id="homeSeg">
       <button class="on" data-home="nuevo"><span>📝</span>Nuevo registro<small>Evaluar y capturar una OS</small></button>
       <button data-home="consulta"><span>🔎</span>Consultar<small>Historial y evidencias</small></button>
@@ -281,12 +350,24 @@ pre.wa{white-space:pre-wrap;word-break:break-word;background:#e8f8ee;border:1px 
     </div>
     <div id="qRes"></div>
     </div>
+    <div class="coord">
     <div class="sect">Base de datos</div>
     <div class="grid">
-      <button class="tile wide" data-go="carga"><span class="ic">📥</span><span>Cargar bitácora<small>Actualiza la base de OS con el Excel del día (coordinación)</small></span></button>
-    </div>
+      <button class="tile wide" data-go="carga"><span class="ic">📥</span><span>Base de OS<small>Se llena sola desde el tablero; aquí ves las cargas o subes un Excel a mano</small></span></button>
+    </div></div>
     <button class="btn sec block" id="btnInstalar" hidden style="margin-top:12px">📲 Instalar la app en este teléfono</button>
-    <div class="foot">Totalplay · Distrito 29 Huehuetoca · Coordinación PI · v2026.11.04b</div>
+    <div class="foot">Totalplay · Distrito 29 Huehuetoca · Coordinación PI · v2026.12.05</div>
+  </section>
+
+  <!-- ================= ¿QUIÉN ERES? (primera vez) ================= -->
+  <section class="view quien" id="v-quien" hidden>
+    <div class="hola"><b>¡Bienvenido!</b><span>Elige tu nombre para ver tus órdenes del día. Solo se pide una vez.</span></div>
+    <div class="card">
+      <h3>👷 Soy técnico</h3>
+      <input id="quienQ" placeholder="🔎 Escribe tu nombre" autocomplete="off">
+      <div class="lista" id="quienLista"><p class="hint">Cargando técnicos…</p></div>
+    </div>
+    <button class="btn ghost block" id="btnSoyCoord">🧑‍💼 Soy coordinación / supervisor</button>
   </section>
 
   <!-- ================= EVALUACIÓN ================= -->
@@ -316,8 +397,9 @@ pre.wa{white-space:pre-wrap;word-break:break-word;background:#e8f8ee;border:1px 
 
   <!-- ================= CARGA BITÁCORA ================= -->
   <section class="view" id="v-carga" hidden>
+    <div class="card" id="autoCard"><h3>🔄 Carga automática</h3><div id="autoInfo"><p class="hint">Consultando…</p></div></div>
     <div class="card">
-      <h3>📥 Cargar bitácora</h3>
+      <h3>📥 Cargar bitácora manualmente</h3>
       <p class="hint">Elige el Excel de la bitácora de OS (el mismo que usa el tablero Distrito Huehuetoca AJM). Se leen Cuenta, OS, Nombre Cliente (titular), Nombre Técnico, Nombre Supervisor, Distrito, Tipo, Subtipo, Fecha Última Agenda, Estatus, Cluster, Latitud, Longitud y, si vienen, columnas de teléfono. La geocerca se asigna por cluster igual que en el tablero. Las OS nuevas se agregan; en las que ya existen solo se llenan los datos que estaban vacíos. Nada de lo ya cargado se borra ni se sobrescribe.</p>
       <label for="cfgAdmin">Clave de administrador</label>
       <input id="cfgAdmin" type="password" autocomplete="off" placeholder="ADMIN_TOKEN del script">
@@ -453,7 +535,7 @@ async function copiar(t) {
 }
 
 /* ======================== AJUSTES ======================== */
-let cfg = (() => { const s = LSget('d29_cfg') || {}; return { apiUrl: s.apiUrl || APP.API_URL, token: s.token || APP.TOKEN, nombre: s.nombre || '', waNum: s.waNum || '', admin: s.admin || '', tecnico: s.tecnico || '' }; })();
+let cfg = (() => { const s = LSget('d29_cfg') || {}; return { rol: s.rol || '', apiUrl: s.apiUrl || APP.API_URL, token: s.token || APP.TOKEN, nombre: s.nombre || '', waNum: s.waNum || '', admin: s.admin || '', tecnico: s.tecnico || '' }; })();
 function demo() { return !cfg.apiUrl; }
 
 /* ======================== API ======================== */
@@ -524,15 +606,17 @@ async function demoApi(action, p, body) {
 
 /* ======================== NAVEGACIÓN ======================== */
 let cur = 'home';
-const TITULOS = { carga: 'Cargar bitácora', home: 'Distrito 29 Huehuetoca · Evidencias', eval: 'Evaluar OS', ajustes: 'Ajustes', done: 'Captura lista' };
+const TITULOS = { quien: '¿Quién eres?', carga: 'Base de OS', home: 'Distrito 29 Huehuetoca · Evidencias', eval: 'Evaluar OS', ajustes: 'Ajustes', done: 'Captura lista' };
 function go(v, push = true) {
   document.querySelectorAll('.view').forEach(e => e.hidden = e.id !== 'v-' + v);
   cur = v;
   $('#btnBack').hidden = v === 'home';
   $('#viewTitle').textContent = v === 'form' && S ? FLUJOS[S.flujo].titulo : (TITULOS[v] || '');
   if (v === 'ajustes') fillCfg();
-  if (v === 'carga') $('#cfgAdmin').value = cfg.admin || '';
+  if (v === 'carga') { $('#cfgAdmin').value = cfg.admin || ''; pintarAuto(); }
   if (v === 'home') { renderModeNote(); renderMisOS(); pintarBorrador(); }
+  if (v === 'quien') pintarQuien();
+  pintarRol();
   if (v === 'eval' && S) renderEval();
   window.scrollTo(0, 0);
   if (push) history.pushState({ v }, '', '#' + v);
@@ -1282,7 +1366,7 @@ function resConsultaHTML(os, g, principal) {
   return `<div class="card" style="padding:12px${principal ? ';border:2px solid var(--tp)' : ''}">
     <div class="rh"><b style="font-size:17px">${esc(os)}</b>${g.base ? `<em class="when ${w.k}">${w.txt}</em>` : ''}
       <small style="display:block;color:var(--mute)">${esc([b.tipo, b.subtipo].filter(Boolean).join(' / ')) || (g.base ? '' : '⚠️ No está en la base de la bitácora')}</small></div>
-    ${g.base ? `<dl class="kv">${fila('Agenda', esc(b.fechaAsignacion))}${fila('Estatus', esc(b.estatus))}${fila('Titular', esc(b.titular))}${fila('Técnico', esc(b.tecnico))}${fila('Supervisor', esc(b.supervisor))}${fila('Geocerca', esc(b.geocerca))}
+    ${g.base ? `<dl class="kv">${fila('Agenda', esc(b.fechaAsignacion))}${fila('Estatus', esc(b.estatus))}${fila('Última alerta', esc(b.motivo))}${fila('Titular', esc(b.titular))}${fila('Técnico', esc(b.tecnico))}${fila('Supervisor', esc(b.supervisor))}${fila('Geocerca', esc(b.geocerca))}
       ${fila('Lat, Long', b.coords ? `<a href="${esc(navUrl(b.lat, b.lng))}" target="_blank" rel="noopener">${esc(b.coords)}</a>` : '')}</dl>` : ''}
     ${n ? `<details class="evs"${principal ? ' open' : ''}><summary>📁 Evidencias guardadas (${n})</summary><div class="in">${g.caps.map(capHTML).join('')}</div></details>`
         : '<p class="hint" style="margin:10px 0 0">Sin evidencias guardadas.</p>'}
@@ -1583,7 +1667,7 @@ const CLUSTER_TO_GEOCERCA = {
 };
 const BIT_MAP = { 'cuenta': 'cuenta', 'os': 'os', 'nombre tecnico': 'tecnico', 'tipo': 'tipo', 'subtipo': 'subtipo', 'cluster': 'cluster',
   'latitud': 'lat', 'longitud': 'lon', 'fecha ultima agenda': 'fecha', 'estatus': 'estatus',
-  'nombre cliente': 'titular', 'distrito': 'distrito', 'nombre supervisor': 'supervisor', 'turno ultima agenda': 'turno' };
+  'nombre cliente': 'titular', 'distrito': 'distrito', 'nombre supervisor': 'supervisor', 'turno ultima agenda': 'turno', 'motivo': 'motivo', 'estado': 'estado' };
 const SUPERVISOR_POR_GEOCERCA = {
   'TEPEJI G': 'Luis Anselmo, Luis Meneses', 'HUEHUETOCA G': 'Luis Anselmo, Luis Meneses',
   'ZUMPANGO G': 'Ricardo Peralta', 'JALTENCO G': 'Ricardo Peralta', 'TEQUIXQUIAC': 'Ricardo Peralta',
@@ -1627,7 +1711,7 @@ $('#inBit').onchange = async e => {
       Object.entries(cm).forEach(([j, k]) => { if (k === 'telCliente') { const t = String(raw[j] == null ? '' : raw[j]).trim(); if (t && !tels.includes(t)) tels.push(t); } else r[k] = raw[j]; });
       if (!String(r.os || '').replace(/\D/g, '')) continue;
       r.cuenta = String(r.cuenta == null ? '' : r.cuenta).trim();
-      ['tecnico', 'tipo', 'subtipo', 'cluster', 'estatus', 'titular', 'distrito', 'supervisor', 'turno', 'telTecnico'].forEach(k => r[k] = String(r[k] == null ? '' : r[k]).trim());
+      ['tecnico', 'tipo', 'subtipo', 'cluster', 'estatus', 'titular', 'distrito', 'supervisor', 'turno', 'telTecnico', 'motivo', 'estado'].forEach(k => r[k] = String(r[k] == null ? '' : r[k]).trim());
       r.telCliente = tels.join(' / ');
       r.fecha = fechaBit(r.fecha);
       r.geocerca = CLUSTER_TO_GEOCERCA[r.cluster.toUpperCase()] || (r.cluster ? 'TULA' : 'Sin cluster');
@@ -1670,7 +1754,7 @@ async function subirBitacora() {
 
 /* ======================== AJUSTES ======================== */
 function fillCfg() { $('#cfgTecnico').value = cfg.tecnico || ''; cargarTecnicos(); $('#cfgNombre').value = cfg.nombre; $('#cfgWa').value = cfg.waNum; $('#cfgUrl').value = cfg.apiUrl; $('#cfgToken').value = cfg.token; $('#cfgMsg').innerHTML = ''; }
-function leerCfg() { cfg = { admin: cfg.admin, tecnico: $('#cfgTecnico').value.trim(), nombre: $('#cfgNombre').value.trim(), waNum: $('#cfgWa').value.trim(), apiUrl: $('#cfgUrl').value.trim(), token: $('#cfgToken').value.trim() }; LSset('d29_cfg', cfg); }
+function leerCfg() { cfg = { rol: $('#cfgTecnico').value.trim() ? 'tec' : (cfg.rol || ''), admin: cfg.admin, tecnico: $('#cfgTecnico').value.trim(), nombre: $('#cfgNombre').value.trim(), waNum: $('#cfgWa').value.trim(), apiUrl: $('#cfgUrl').value.trim(), token: $('#cfgToken').value.trim() }; LSset('d29_cfg', cfg); }
 function urlValida(u) { return !u || /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]{20,}\/exec\/?$/.test(u); }
 const CHECK_URL = `<div class="note warn" style="text-align:left">Revisa en Apps Script:<br>
   1. Ejecutaste la función <b>setup</b> y aceptaste los permisos (deben aparecer las pestañas Base_OS y Evidencias en la hoja).<br>
@@ -1690,34 +1774,177 @@ $('#btnPing').onclick = async () => {
 
 /* ======================== MIS OS DE HOY ======================== */
 let misDia = 0, misCache = {};
+function fechaISO(off) { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+document.addEventListener('change', e => { if (e.target && e.target.id === 'misFecha' && e.target.value) { misSel = e.target.value; renderMisOS(); } });
 function fechaClave(off) { const d = new Date(); d.setDate(d.getDate() + off); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`; }
+const ICONO_TIPO = o => { const k = flujoDe(o); return k ? FLUJOS[k].icon : '📋'; };
+function semaforoDe(o) {
+  if (o.resultado) return o.resultado;
+  const est = normB(o.estatus);
+  if (/terminad|complet/.test(est)) return { semaforo: 'verde', txt: '✅ Terminada', ultimaAlerta: o.motivo || '' };
+  if (/cancel/.test(est)) return { semaforo: 'amarillo', txt: '⛔ Cancelada', ultimaAlerta: o.motivo || '' };
+  return { semaforo: 'amarillo', txt: '⏳ No se completó' + (o.estatus ? ' · ' + o.estatus : ''), ultimaAlerta: o.motivo || '' };
+}
+function eviDe(o) {
+  if (!o.capturas) return { c: 'no', t: '❌ No has subido evidencia de este servicio' };
+  if (o.evidenciaMia === false) return { c: 'otro', t: `📸 Tiene evidencia (${esc(o.ultimoFlujo || '')}), pero no la subiste tú` };
+  return { c: 'si', t: `✅ Evidencia subida · ${esc(o.ultimoFlujo || '')}${o.ultimaCaptura ? ' · ' + esc(o.ultimaCaptura) : ''}` };
+}
+function osCardHTML(o) {
+  const r = semaforoDe(o), ev = eviDe(o), hora = (String(o.diaAgenda || o.fechaAsignacion || '').split(' ')[1] || '').slice(0, 5) || (o.turno || '—');
+  const tel = telsDe(o.telCliente)[0], nav = okNum(o.lat) && okNum(o.lng) ? navUrl(o.lat, o.lng) : '';
+  const alerta = r.ultimaAlerta || o.diaMotivo || o.motivo || '';
+  const pasado = misSel !== 0 && misSel !== 1;
+  return `<div class="oscard ${r.semaforo}">
+    <div class="r1"><span class="hora">${esc(hora)}</span><span class="tipo">${ICONO_TIPO(o)} ${esc(o.tipo || 'Orden')}<small>${esc(o.subtipo || '')}</small></span></div>
+    <div class="cli">${esc(o.titular || 'Cliente sin nombre en la base')}</div>
+    <div class="det"><span class="os">${esc(o.os)}</span>${o.geocerca ? ' · ' + esc(o.geocerca) : ''}</div>
+    <div class="paso"><span class="sem ${r.semaforo}"></span>${esc(r.txt)}</div>
+    ${o.diaEstatus && normB(o.diaEstatus) !== normB(o.estatus) ? `<div class="dia">Ese día estaba: ${esc(o.diaEstatus)}${o.diaMotivo ? ' · ' + esc(o.diaMotivo) : ''}</div>` : ''}
+    <div class="evi ${ev.c}">${ev.t}</div>
+    ${alerta && r.semaforo !== 'verde' ? `<div class="alerta">⚠️ Última alerta: ${esc(alerta)}</div>` : ''}
+    <div class="acts">
+      <button class="btn big" data-mis-os="${esc(o.os)}">${o.capturas ? '📸 Otra evidencia' : pasado ? '📸 Subir evidencia' : '📸 Capturar evidencia'}</button>
+      <a class="btn sec ico${tel ? '' : ' dis'}" href="${tel ? 'tel:' + tel : '#'}" aria-label="Llamar al cliente">📞</a>
+      <a class="btn sec ico${nav ? '' : ' dis'}" href="${nav || '#'}" target="_blank" rel="noopener" aria-label="Cómo llegar">🧭</a>
+    </div></div>`;
+}
+let misSel = 0;   // -1 ayer, 0 hoy, 1 mañana o una fecha 'aaaa-mm-dd'
+function fechaSel() { if (typeof misSel === 'number') return fechaClave(misSel); const [y, m, d] = misSel.split('-'); return `${d}/${m}/${y}`; }
 async function renderMisOS(forzar) {
-  const el = $('#misCard'); if (!el) return;
-  if (!cfg.tecnico) { el.innerHTML = `<h3>📋 Mis OS de hoy</h3><p class="hint" style="margin:0">Si eres técnico, elige tu nombre en <a href="#" data-go="ajustes">⚙️ Ajustes</a> para ver aquí tus órdenes del día.</p>`; return; }
-  const f = fechaClave(misDia), k = cfg.tecnico + '|' + f;
-  const cab = `<h3>📋 Mis OS <span style="font-weight:600;color:var(--mute);font-size:13px">· ${esc(cfg.tecnico)}</span></h3>
-    <div class="seg" id="misSeg" style="margin-bottom:6px">${[[-1, 'Ayer'], [0, 'Hoy'], [1, 'Mañana']].map(([o, t]) => `<button data-mis="${o}" class="${o === misDia ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const el = $('#misTec'), hola = $('#holaCard'); if (!el) return;
+  const old = $('#misCard'); if (old) old.hidden = true;
+  if (!cfg.tecnico) { el.innerHTML = ''; hola.innerHTML = ''; $('#pendTec').innerHTML = ''; return; }
+  if (tabTec === 'os') renderPendientes(); else renderDesempeno();
+  const f = fechaSel(), k = cfg.tecnico + '|' + f;
+  const nombre = (cfg.nombre || cfg.tecnico).split(' ')[0];
+  const otro = typeof misSel === 'string';
+  const dias = `<div class="diasel" id="misSeg">${[[-1, 'Ayer'], [0, 'Hoy'], [1, 'Mañana']].map(([o, t]) => `<button data-mis="${o}" class="${o === misSel ? 'on' : ''}">${t}</button>`).join('')}<button data-mis="otro" class="${otro ? 'on' : ''}">📅 Otro</button>
+    ${otro ? `<input type="date" id="misFecha" value="${esc(misSel)}" max="${new Date().toISOString().slice(0, 10)}">` : ''}</div>`;
   const pintar = (r, nota) => {
     const xs = (r.ordenes || []).slice().sort((a, b) => (fechaDe(a.fechaAsignacion) || 0) - (fechaDe(b.fechaAsignacion) || 0));
-    el.innerHTML = cab + (nota || '') + (xs.length ? xs.map(o => `<div class="item" data-mis-os="${esc(o.os)}">
-        <div class="t"><b>${esc(o.os)}</b><small>${esc([String(o.fechaAsignacion || '').split(' ')[1], o.tipo, o.subtipo].filter(Boolean).join(' · '))}</small><small>${esc(o.titular || '')}${o.estatus ? ' · ' + esc(o.estatus) : ''}</small></div>
-        <span class="st ${o.capturas && !/ILOCALIZABLE/i.test(o.ultimoFlujo || '') ? 'ok' : 'pen'}">${o.capturas ? (/ILOCALIZABLE/i.test(o.ultimoFlujo || '') ? '📵 ' : '✅ ') + esc(o.ultimoFlujo || 'Con evidencia') : '⏳ Pendiente'}</span></div>`).join('')
-      : `<p class="hint" style="margin:6px 0 0">No tienes OS con agenda el ${f}.</p>`)
-      + `<button class="btn ghost sm" style="margin-top:8px" data-act-mis="recargar">↻ Actualizar</button>`;
+    const verdes = xs.filter(o => semaforoDe(o).semaforo === 'verde').length, conEv = xs.filter(o => o.capturas).length, pct = xs.length ? Math.round(conEv / xs.length * 100) : 0;
+    hola.innerHTML = `<div class="hola"><b>Hola, ${esc(nombre)} 👋</b><span>${misSel === 0 ? 'Tus órdenes de hoy' : misSel === -1 ? 'Tus órdenes de ayer' : misSel === 1 ? 'Tus órdenes de mañana' : 'Tus órdenes del'} · ${f}</span>
+      <div class="prog"><i style="width:${pct}%"></i></div>
+      <div class="meta"><span>📋 ${xs.length} OS</span><span>🟢 ${verdes} terminada${verdes === 1 ? '' : 's'}</span><span>🟡 ${xs.length - verdes} sin completar</span><span>📸 ${conEv} con evidencia</span></div></div>`;
+    el.innerHTML = dias + (nota || '') + (xs.length ? xs.map(osCardHTML).join('')
+      : `<div class="card vacio"><b>📭</b>No tienes OS con agenda el ${f}.<br><small>Si te asignaron una orden nueva, escribe su número abajo.</small></div>`)
+      + `<button class="btn ghost block" data-act-mis="recargar">↻ Actualizar mi lista</button>`;
   };
   if (misCache[k] && !forzar) return pintar(misCache[k].r);
-  el.innerHTML = cab + `<p class="hint">Cargando tus OS…</p>`;
+  hola.innerHTML = `<div class="hola"><b>Hola, ${esc(nombre)} 👋</b><span>Cargando tus órdenes…</span></div>`;
+  el.innerHTML = dias + '<div class="card vacio"><b>⏳</b>Cargando…</div>';
   try {
     const r = await api('misOS', { tecnico: cfg.tecnico, fecha: f });
     misCache[k] = { r }; LSset('d29_mis', { k, r, t: Date.now() }); pintar(r);
   } catch (e) {
     const c = LSget('d29_mis');
-    if (c && c.k === k) pintar(c.r, `<div class="note warn">Sin conexión: se muestra la última lista guardada.</div>`);
-    else el.innerHTML = cab + `<div class="note err">${esc(e.message)}</div><button class="btn ghost sm" data-act-mis="recargar">↻ Reintentar</button>`;
+    if (c && c.k === k) pintar(c.r, `<div class="note warn">📶 Sin conexión: es la última lista que se guardó en tu teléfono.</div>`);
+    else el.innerHTML = dias + `<div class="note err">${esc(e.message)}</div><button class="btn ghost block" data-act-mis="recargar">↻ Reintentar</button>`;
   }
 }
+/* ---- Evidencias pendientes: todo servicio asignado (compensaciones o seguimiento) sin captura ---- */
+async function renderPendientes() {
+  const el = $('#pendTec'); if (!el) return;
+  if (!cfg.tecnico || tabTec !== 'os') { el.innerHTML = ''; return; }
+  try {
+    const r = await api('pendientes', { tecnico: cfg.tecnico, dias: 15 }), xs = r.pendientes || [];
+    LSset('d29_pend_tec', { t: cfg.tecnico, xs });
+    el.innerHTML = xs.length ? `<div class="pend"><h3>⚠️ Te faltan ${xs.length} evidencia${xs.length === 1 ? '' : 's'}</h3>
+      <p>Servicios que se te asignaron en los últimos 15 días y que no tienen ninguna evidencia. Todos se deben subir.</p>
+      ${xs.map(p => `<div class="it"><div><b>${esc(p.os)}</b><small>${esc(p.dia)} · ${esc([p.tipo, p.subtipo].filter(Boolean).join(' / '))}</small>
+        <small>${p.completa ? '✅ Completada ' + esc(p.completa) : p.desasignada ? '↩️ Desasignada' + (p.estatus ? ' · ' + esc(p.estatus) : '') : esc(p.estatus || '')}${p.motivo ? ' · ' + esc(p.motivo) : ''}</small></div>
+        <button class="btn" data-mis-os="${esc(p.os)}">📸 Subir</button></div>`).join('')}</div>`
+      : `<div class="pend ok"><h3>✅ Estás al día</h3><p style="color:var(--ok)">Todos tus servicios asignados de los últimos 15 días tienen evidencia.</p></div>`;
+  } catch (e) {
+    const c = LSget('d29_pend_tec');
+    el.innerHTML = c && c.t === cfg.tecnico && c.xs.length ? `<div class="pend"><h3>⚠️ Te faltan ${c.xs.length} evidencias</h3><p>Sin conexión: es la última lista guardada.</p></div>` : '';
+  }
+}
+/* ---- Mi desempeño: lo calcula el tablero con la bitácora, el Cierre diario y las compensaciones ---- */
+let tabTec = 'os', mesSel = null;
+function pctBar(lista, titulo) {
+  if (!lista || !lista.length) return '';
+  return `<div class="card"><h3>${titulo}</h3><div class="barra">${lista.map(([k, n, p]) => `<div class="f"><span>${esc(k)}</span><span>${p}% · ${n}</span></div><div class="t"><i style="width:${p}%"></i></div>`).join('')}</div></div>`;
+}
+function kpTone(v, meta) { return v == null ? '' : v >= meta ? 'ok' : v >= meta * 0.75 ? 'al' : 'ex'; }
+async function renderDesempeno() {
+  const el = $('#desTec'); if (!el) return;
+  el.innerHTML = '<div class="card vacio"><b>⏳</b>Cargando tu desempeño…</div>';
+  let r;
+  try { r = await api('stats', { tecnico: cfg.tecnico }); LSset('d29_stats', { t: cfg.tecnico, r }); }
+  catch (e) { const c = LSget('d29_stats'); if (c && c.t === cfg.tecnico) r = c.r; else { el.innerHTML = `<div class="note err">${esc(e.message)}</div>`; return; } }
+  const d = r.datos;
+  if (!d) { el.innerHTML = '<div class="card vacio"><b>📊</b>Todavía no hay datos de desempeño para ti. Se actualizan solos desde el tablero de coordinación.</div>'; return; }
+  const meses = Object.keys(d.meses || {}).sort(); if (!mesSel || !d.meses[mesSel]) mesSel = meses[meses.length - 1];
+  const M = (d.meses || {})[mesSel] || {}, H = d.hoy || {}, meta = d.meta || 4;
+  const nombreMes = m => { const [y, mm] = m.split('-'); return ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'][+mm - 1] + ' ' + y; };
+  const maxD = Math.max(meta, ...(M.porDia || []).map(x => x[1]));
+  const re = (d.reincidencias || []).filter(x => x.mes === mesSel);
+  el.innerHTML = `<div class="card"><h3>📅 Hoy ${H.dia ? '· ' + esc(H.dia.split('-').reverse().join('/')) : ''}</h3>
+      <div class="kp"><div class="${kpTone(H.total, meta)}"><b>${H.total || 0} / ${meta}</b><span>Productividad del día</span></div>
+        <div><b>${H.os || 0}</b><span>OS cerradas</span></div><div><b>${H.mayores || 0}</b><span>Hallazgos mayores</span></div><div><b>${H.empresariales || 0}</b><span>Empresariales</span></div></div></div>
+    <div class="card"><h3>🗓️ Mes</h3>${meses.length > 1 ? `<div class="mesel">${meses.map(m => `<button data-mes="${m}" class="${m === mesSel ? 'on' : ''}">${nombreMes(m)}</button>`).join('')}</div>` : `<p class="hint" style="margin:0">${esc(nombreMes(mesSel))}</p>`}
+      <div class="kp"><div class="${kpTone(M.prod, meta)}"><b>${M.prod != null ? M.prod : '—'}</b><span>Productividad mensual (por día trabajado, meta ${meta})</span></div>
+        <div><b>${M.total || 0}</b><span>Cierres del mes (OS + hallazgos)</span></div>
+        <div><b>${M.os || 0}</b><span>OS cerradas</span></div><div><b>${M.mayores || 0}</b><span>Hallazgos mayores</span></div>
+        <div><b>${M.empresariales || 0}</b><span>Empresariales</span></div><div><b>${M.diasEnMeta || 0} / ${M.diasTrabajados || 0}</b><span>Días en meta / trabajados</span></div>
+        <div class="${M.reincidencias ? 'ex' : 'ok'}"><b>${M.reincidencias || 0}</b><span>Reincidencias (${M.pctReinc || 0}%)</span></div></div>
+      ${(M.porDia || []).length ? `<div class="dias">${M.porDia.map(([dd, n]) => `<i class="${n >= meta ? 'm' : ''}" style="height:${Math.round(n / maxD * 100)}%" title="${esc(dd)}: ${n}"><span>${n}</span></i>`).join('')}</div><p class="hint" style="margin:6px 0 0">Cierres por día · verde = en meta (${meta} o más)</p>` : ''}</div>
+    ${pctBar(M.porServicio, '🧰 % de cierres por tipo de servicio')}
+    ${pctBar(M.porGeocerca, '📍 % de cierres por geocerca')}
+    <div class="card"><h3>🔁 Reincidencias ${re.length ? `(${re.length})` : ''}</h3>
+      <p class="hint" style="margin:0">Soporte en la misma cuenta antes de ${d.reglaReinc || 30} días después de que tú cerraste una instalación o soporte.</p>
+      ${re.length ? re.map(x => `<div class="reinc"><b>Cuenta ${esc(x.cuenta)}</b>
+        <small>Tú cerraste ${esc(x.osOrigen)} (${esc(x.tipoOrigen)}) el ${esc(x.cerro)}</small>
+        <small>Salió ${esc(x.osNueva)} (Soporte) el ${esc(x.creada)} · <b style="font-size:13px;color:var(--err)">${x.dias} días después</b>${x.abierta ? ' · sigue abierta' : ''}${x.tecNueva ? ' · la atendió ' + esc(x.tecNueva) : ''}</small>
+        ${x.falla ? `<small>Falla: ${esc(x.falla)}</small>` : ''}</div>`).join('') : '<div class="note ok">✅ Sin reincidencias en este mes.</div>'}</div>
+    <p class="hint" style="text-align:center">Actualizado ${esc(r.actualizado || '')} · datos del tablero de coordinación</p>`;
+}
+function setTabTec(t) {
+  tabTec = t; document.querySelectorAll('#tabsTec button').forEach(b => b.classList.toggle('on', b.dataset.tabtec === t));
+  $('#misTec').hidden = t !== 'os'; $('#desTec').hidden = t !== 'des';
+  document.querySelectorAll('#homeSeg, #panelNuevo, #panelConsulta').forEach(x => { if (cfg.tecnico) x.style.display = t === 'os' ? '' : 'none'; });
+  if (t === 'des') { $('#pendTec').innerHTML = ''; renderDesempeno(); } else renderPendientes();
+}
 document.addEventListener('click', e => {
-  const s = e.target.closest('[data-mis]'); if (s) { misDia = +s.dataset.mis; renderMisOS(); return; }
+  const t = e.target.closest('[data-tabtec]'); if (t) { setTabTec(t.dataset.tabtec); return; }
+  const m = e.target.closest('[data-mes]'); if (m) { mesSel = m.dataset.mes; renderDesempeno(); }
+});
+/* ---- Rol: técnico o coordinación ---- */
+function pintarRol() {
+  const coord = !cfg.tecnico;
+  document.body.classList.toggle('es-coord', coord);
+  const y = $('#btnYo'); if (y) { y.hidden = !cfg.tecnico && !cfg.nombre; y.textContent = '👤 ' + ((cfg.tecnico || cfg.nombre || '').split(' ').slice(0, 2).join(' ')); }
+  const t = document.querySelector('#panelNuevo .card h3'); if (t) t.textContent = cfg.tecnico ? '🔢 ¿Otra OS que no está en tu lista?' : '📝 Nuevo registro';
+}
+$('#btnYo').onclick = () => go('quien');
+let tecLista = null, tecDetalle = null, tecPiloto = null;
+async function pintarQuien() {
+  const el = $('#quienLista');
+  if (!tecLista) {
+    try { const r = await api('tecnicos'); tecLista = r.tecnicos || []; tecDetalle = r.detalle || null; tecPiloto = r.piloto || null; } catch (e) { el.innerHTML = `<div class="note err">${esc(e.message)}</div>`; return; }
+  }
+  const q = normB($('#quienQ').value);
+  const det = tecDetalle || tecLista.map(t => ({ tec: t, geo: '' }));
+  const xs = det.filter(t => !q || normB(t.tec).includes(q));
+  let html = '', g0 = null;
+  xs.forEach(t => { if (t.geo !== g0) { g0 = t.geo; if (g0) html += `<div class="grupo">📍 ${esc(g0)}</div>`; } html += `<button data-soy="${esc(t.tec)}">👷 ${esc(t.tec)}${t.tec === cfg.tecnico ? ' ✓' : ''}</button>`; });
+  el.innerHTML = (tecPiloto ? `<p class="hint">Prueba piloto: técnicos de ${esc(tecPiloto.join(', '))}.</p>` : '') + (html || '<p class="hint">No encontré ese nombre. Pide a coordinación que revise la bitácora.</p>');
+}
+$('#quienQ').addEventListener('input', pintarQuien);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-soy]'); if (!b) return;
+  cfg.tecnico = b.dataset.soy; if (!cfg.nombre) cfg.nombre = b.dataset.soy; cfg.rol = 'tec'; LSset('d29_cfg', cfg);
+  misCache = {}; misSel = 0; toast('Listo, ' + cfg.tecnico.split(' ')[0] + '. Estas son tus órdenes.'); go('home');
+});
+$('#btnSoyCoord').onclick = () => {
+  cfg.tecnico = ''; cfg.rol = 'coord';
+  if (!cfg.nombre) { const n = (prompt('Tu nombre (aparece como "Capturó"):') || '').trim(); if (n) cfg.nombre = n; }
+  LSset('d29_cfg', cfg); go('home');
+};
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-mis]'); if (s) { misSel = s.dataset.mis === 'otro' ? (typeof misSel === 'string' ? misSel : fechaISO(-2)) : +s.dataset.mis; renderMisOS(); return; }
   const o = e.target.closest('[data-mis-os]'); if (o) { abrirNuevo(o.dataset.misOs); return; }
   const r = e.target.closest('[data-act-mis="recargar"]'); if (r) renderMisOS(true);
 });
@@ -1728,6 +1955,21 @@ async function cargarTecnicos() {
 async function cargarConfig() {
   if (demo()) return;
   try { const r = await api('config'); if (r.formularios) LSset('d29_formularios', r.formularios); } catch (e) {}
+}
+
+/* ======================== CARGA AUTOMÁTICA (estado) ======================== */
+async function pintarAuto() {
+  const el = $('#autoInfo'); if (!el) return;
+  if (demo()) { el.innerHTML = '<p class="hint">Sin servicio configurado.</p>'; return; }
+  try {
+    const r = await api('cargas');
+    const u = (r.ultimas || [])[0];
+    el.innerHTML = `<div class="note ${r.activa ? 'ok' : 'warn'}" style="margin-top:0">${r.activa ? `✅ La base se llena sola desde el ${esc(r.origen || 'tablero')} con la carpeta de Seguimiento diario` : '⏸️ Todavía no llegan cargas del tablero. Abre el tablero en la PC con las 3 carpetas y la clave de Evidencias en Configuración.'}${r.ultimaRevision ? `<br><small>Última carga: ${esc(r.ultimaRevision)}</small>` : ''}</div>
+      ${r.carpeta ? `<p class="hint" style="margin:8px 0 4px">Archivos vigilados (${(r.archivos || []).length}):</p>
+        ${(r.archivos || []).map(a => `<div style="font-size:13px">📄 <b>${esc(a.nombre)}</b> · modificado ${esc(a.modificado)}</div>`).join('') || '<div class="hint">La carpeta está vacía.</div>'}
+        <a class="btn ghost sm" style="margin-top:8px" href="${esc(r.carpeta)}" target="_blank" rel="noopener">📁 Abrir carpeta en Drive</a>` : ''}
+      ${u ? `<p class="hint" style="margin:10px 0 4px">Últimas cargas (una línea por archivo y día):</p>${(r.ultimas || []).map(c => `<div style="font-size:12.5px;padding:4px 0;border-top:1px solid var(--line)">${/^OK/.test(c.resultado) ? '✅' : '❌'} ${esc(c.fecha)} · ${esc(c.archivo)}${c.origen ? ' · ' + esc(c.origen) : ''}${/^OK/.test(c.resultado) ? ` · ${esc(c.nuevas)} nuevas, ${esc(c.actualizadas)} actualizadas, ${esc(c.completadas)} completadas${+c.versiones > 1 ? ` · ${esc(c.versiones)} versiones` : ''}` : ` · ${esc(c.resultado)}`}</div>`).join('')}` : ''}`;
+  } catch (e) { el.innerHTML = `<p class="hint">No se pudo consultar: ${esc(e.message)}</p>`; }
 }
 
 /* ======================== APP INSTALABLE ======================== */
@@ -1844,6 +2086,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ======================== INICIO ======================== */
 history.replaceState({ v: 'home' }, '', '#home');
 go('home', false);
+if (!cfg.tecnico && !cfg.rol && !demo()) go('quien');
 recuperarDemo().then(() => { pintarPendientes(); setTimeout(() => sincronizar(), 1200); });
 cargarConfig();
 
