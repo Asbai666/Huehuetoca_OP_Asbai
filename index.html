@@ -226,7 +226,42 @@ pre.wa{white-space:pre-wrap;word-break:break-word;background:#e8f8ee;border:1px 
 .modos button.on small{color:#e3f3fb}
 .res .acciones{display:flex;gap:8px;margin-top:10px}
 .foot{text-align:center;font-size:11.5px;color:var(--mute);margin-top:22px}
+
 .stick{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10}
+/* ===== Interfaz para técnico (v2026.12.05): letra grande, una acción principal por tarjeta ===== */
+body{font-size:16px}
+.hola{background:linear-gradient(120deg,var(--tp-d),#3c3f47);color:#fff;border-radius:var(--r);padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
+.hola::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--c-r) 0 20%,var(--c-y) 20% 40%,var(--c-g) 40% 60%,var(--c-c) 60% 80%,var(--c-p) 80% 100%)}
+.hola b{font-size:20px;display:block}.hola span{font-size:14px;opacity:.9}
+.hola .prog{height:10px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:12px;overflow:hidden}
+.hola .prog i{display:block;height:100%;background:var(--c-g);border-radius:99px;transition:width .4s}
+.hola .meta{display:flex;gap:14px;margin-top:8px;font-size:14px;font-weight:700;flex-wrap:wrap}
+.oscard{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c-y);border-radius:var(--r);padding:14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.oscard.hecha{border-left-color:var(--ok)}.oscard.iloc{border-left-color:var(--err)}
+.oscard .r1{display:flex;align-items:center;gap:10px}
+.oscard .hora{font-size:22px;font-weight:900;color:var(--tp-d);min-width:62px}
+.oscard .tipo{font-size:14px;font-weight:800;color:var(--tp);text-transform:uppercase;letter-spacing:.3px;flex:1;min-width:0}
+.oscard .tipo small{display:block;text-transform:none;letter-spacing:0;font-weight:600;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oscard .est{font-size:12.5px;font-weight:800;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.oscard .est.pen{background:#fff3e0;color:var(--warn)}.oscard .est.ok{background:#e6f4ee;color:var(--ok)}.oscard .est.no{background:#fdecec;color:var(--err)}
+.oscard .cli{font-size:17px;font-weight:800;margin:10px 0 2px}
+.oscard .det{font-size:14px;color:var(--mute)}
+.oscard .os{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;color:var(--ink);letter-spacing:.5px}
+.oscard .acts{display:grid;grid-template-columns:1fr 64px 64px;gap:8px;margin-top:12px}
+.oscard .acts .btn{min-height:56px;font-size:16.5px}
+.oscard .acts .btn.ico{font-size:24px;padding:0}
+.oscard .acts .btn.dis{opacity:.35;pointer-events:none}
+.diasel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.diasel button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 4px;font:inherit;font-weight:800;font-size:15px;color:var(--mute)}
+.diasel button.on{background:var(--tp);border-color:var(--tp);color:#fff}
+.otra{display:flex;gap:8px}
+.quien .lista{max-height:56vh;overflow:auto;margin-top:10px}
+.quien .lista button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:15px 6px;font:inherit;font-size:17px;font-weight:700;color:var(--ink)}
+.quien .lista button:active{background:var(--tp-l)}
+.yo{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:13px;max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vacio{text-align:center;padding:22px 10px;color:var(--mute)}.vacio b{display:block;font-size:40px;margin-bottom:6px}
+.coord{display:none}body.es-coord .coord{display:block}body.es-coord .solo-tec{display:none}
+
 </style>
 </head>
 <body>
@@ -237,18 +272,21 @@ pre.wa{white-space:pre-wrap;word-break:break-word;background:#e8f8ee;border:1px 
     <span id="logoSlot"></span>
     <div class="tx"><b>Totalplay · D29</b><span id="viewTitle">Distrito 29 Huehuetoca · Evidencias</span></div>
   </div>
+  <button class="yo" id="btnYo" hidden></button>
   <button class="cfg" id="btnCfg" aria-label="Ajustes">⚙️</button>
 </header>
 
 <main>
   <!-- ================= INICIO ================= -->
   <section class="view" id="v-home">
-    <div class="hero">
+    <div class="hero coord">
       <span id="heroLogo"></span>
       <p><b>Evaluación y evidencias de OS.</b><br><b>Nuevo registro</b> para evaluar y capturar una OS; <b>Consultar</b> para ver el historial y las evidencias de una OS o cuenta.</p>
     </div>
     <div id="modeNote"></div>
     <div id="draftNote"></div>
+    <div id="holaCard"></div>
+    <div id="misTec"></div>
     <div class="modos" id="homeSeg">
       <button class="on" data-home="nuevo"><span>📝</span>Nuevo registro<small>Evaluar y capturar una OS</small></button>
       <button data-home="consulta"><span>🔎</span>Consultar<small>Historial y evidencias</small></button>
@@ -281,12 +319,24 @@ pre.wa{white-space:pre-wrap;word-break:break-word;background:#e8f8ee;border:1px 
     </div>
     <div id="qRes"></div>
     </div>
+    <div class="coord">
     <div class="sect">Base de datos</div>
     <div class="grid">
-      <button class="tile wide" data-go="carga"><span class="ic">📥</span><span>Cargar bitácora<small>Actualiza la base de OS con el Excel del día (coordinación)</small></span></button>
-    </div>
+      <button class="tile wide" data-go="carga"><span class="ic">📥</span><span>Base de OS<small>Se llena sola desde el tablero; aquí ves las cargas o subes un Excel a mano</small></span></button>
+    </div></div>
     <button class="btn sec block" id="btnInstalar" hidden style="margin-top:12px">📲 Instalar la app en este teléfono</button>
-    <div class="foot">Totalplay · Distrito 29 Huehuetoca · Coordinación PI · v2026.11.04b</div>
+    <div class="foot">Totalplay · Distrito 29 Huehuetoca · Coordinación PI · v2026.12.05</div>
+  </section>
+
+  <!-- ================= ¿QUIÉN ERES? (primera vez) ================= -->
+  <section class="view quien" id="v-quien" hidden>
+    <div class="hola"><b>¡Bienvenido!</b><span>Elige tu nombre para ver tus órdenes del día. Solo se pide una vez.</span></div>
+    <div class="card">
+      <h3>👷 Soy técnico</h3>
+      <input id="quienQ" placeholder="🔎 Escribe tu nombre" autocomplete="off">
+      <div class="lista" id="quienLista"><p class="hint">Cargando técnicos…</p></div>
+    </div>
+    <button class="btn ghost block" id="btnSoyCoord">🧑‍💼 Soy coordinación / supervisor</button>
   </section>
 
   <!-- ================= EVALUACIÓN ================= -->
@@ -316,8 +366,9 @@ pre.wa{white-space:pre-wrap;word-break:break-word;background:#e8f8ee;border:1px 
 
   <!-- ================= CARGA BITÁCORA ================= -->
   <section class="view" id="v-carga" hidden>
+    <div class="card" id="autoCard"><h3>🔄 Carga automática</h3><div id="autoInfo"><p class="hint">Consultando…</p></div></div>
     <div class="card">
-      <h3>📥 Cargar bitácora</h3>
+      <h3>📥 Cargar bitácora manualmente</h3>
       <p class="hint">Elige el Excel de la bitácora de OS (el mismo que usa el tablero Distrito Huehuetoca AJM). Se leen Cuenta, OS, Nombre Cliente (titular), Nombre Técnico, Nombre Supervisor, Distrito, Tipo, Subtipo, Fecha Última Agenda, Estatus, Cluster, Latitud, Longitud y, si vienen, columnas de teléfono. La geocerca se asigna por cluster igual que en el tablero. Las OS nuevas se agregan; en las que ya existen solo se llenan los datos que estaban vacíos. Nada de lo ya cargado se borra ni se sobrescribe.</p>
       <label for="cfgAdmin">Clave de administrador</label>
       <input id="cfgAdmin" type="password" autocomplete="off" placeholder="ADMIN_TOKEN del script">
@@ -453,7 +504,7 @@ async function copiar(t) {
 }
 
 /* ======================== AJUSTES ======================== */
-let cfg = (() => { const s = LSget('d29_cfg') || {}; return { apiUrl: s.apiUrl || APP.API_URL, token: s.token || APP.TOKEN, nombre: s.nombre || '', waNum: s.waNum || '', admin: s.admin || '', tecnico: s.tecnico || '' }; })();
+let cfg = (() => { const s = LSget('d29_cfg') || {}; return { rol: s.rol || '', apiUrl: s.apiUrl || APP.API_URL, token: s.token || APP.TOKEN, nombre: s.nombre || '', waNum: s.waNum || '', admin: s.admin || '', tecnico: s.tecnico || '' }; })();
 function demo() { return !cfg.apiUrl; }
 
 /* ======================== API ======================== */
@@ -524,15 +575,17 @@ async function demoApi(action, p, body) {
 
 /* ======================== NAVEGACIÓN ======================== */
 let cur = 'home';
-const TITULOS = { carga: 'Cargar bitácora', home: 'Distrito 29 Huehuetoca · Evidencias', eval: 'Evaluar OS', ajustes: 'Ajustes', done: 'Captura lista' };
+const TITULOS = { quien: '¿Quién eres?', carga: 'Base de OS', home: 'Distrito 29 Huehuetoca · Evidencias', eval: 'Evaluar OS', ajustes: 'Ajustes', done: 'Captura lista' };
 function go(v, push = true) {
   document.querySelectorAll('.view').forEach(e => e.hidden = e.id !== 'v-' + v);
   cur = v;
   $('#btnBack').hidden = v === 'home';
   $('#viewTitle').textContent = v === 'form' && S ? FLUJOS[S.flujo].titulo : (TITULOS[v] || '');
   if (v === 'ajustes') fillCfg();
-  if (v === 'carga') $('#cfgAdmin').value = cfg.admin || '';
+  if (v === 'carga') { $('#cfgAdmin').value = cfg.admin || ''; pintarAuto(); }
   if (v === 'home') { renderModeNote(); renderMisOS(); pintarBorrador(); }
+  if (v === 'quien') pintarQuien();
+  pintarRol();
   if (v === 'eval' && S) renderEval();
   window.scrollTo(0, 0);
   if (push) history.pushState({ v }, '', '#' + v);
@@ -1670,7 +1723,7 @@ async function subirBitacora() {
 
 /* ======================== AJUSTES ======================== */
 function fillCfg() { $('#cfgTecnico').value = cfg.tecnico || ''; cargarTecnicos(); $('#cfgNombre').value = cfg.nombre; $('#cfgWa').value = cfg.waNum; $('#cfgUrl').value = cfg.apiUrl; $('#cfgToken').value = cfg.token; $('#cfgMsg').innerHTML = ''; }
-function leerCfg() { cfg = { admin: cfg.admin, tecnico: $('#cfgTecnico').value.trim(), nombre: $('#cfgNombre').value.trim(), waNum: $('#cfgWa').value.trim(), apiUrl: $('#cfgUrl').value.trim(), token: $('#cfgToken').value.trim() }; LSset('d29_cfg', cfg); }
+function leerCfg() { cfg = { rol: $('#cfgTecnico').value.trim() ? 'tec' : (cfg.rol || ''), admin: cfg.admin, tecnico: $('#cfgTecnico').value.trim(), nombre: $('#cfgNombre').value.trim(), waNum: $('#cfgWa').value.trim(), apiUrl: $('#cfgUrl').value.trim(), token: $('#cfgToken').value.trim() }; LSset('d29_cfg', cfg); }
 function urlValida(u) { return !u || /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]{20,}\/exec\/?$/.test(u); }
 const CHECK_URL = `<div class="note warn" style="text-align:left">Revisa en Apps Script:<br>
   1. Ejecutaste la función <b>setup</b> y aceptaste los permisos (deben aparecer las pestañas Base_OS y Evidencias en la hoja).<br>
@@ -1691,31 +1744,83 @@ $('#btnPing').onclick = async () => {
 /* ======================== MIS OS DE HOY ======================== */
 let misDia = 0, misCache = {};
 function fechaClave(off) { const d = new Date(); d.setDate(d.getDate() + off); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`; }
+const ICONO_TIPO = o => { const k = flujoDe(o); return k ? FLUJOS[k].icon : '📋'; };
+function estadoOS(o) {
+  if (/ILOCALIZABLE/i.test(o.ultimoFlujo || '')) return { c: 'iloc', e: 'no', t: '📵 Ilocalizable' };
+  if (o.capturas) return { c: 'hecha', e: 'ok', t: '✅ Con evidencia' };
+  return { c: '', e: 'pen', t: '⏳ Falta evidencia' };
+}
+function osCardHTML(o) {
+  const st = estadoOS(o), hora = (String(o.fechaAsignacion || '').split(' ')[1] || '').slice(0, 5) || (o.turno || '—');
+  const tel = telsDe(o.telCliente)[0], nav = okNum(o.lat) && okNum(o.lng) ? navUrl(o.lat, o.lng) : '';
+  return `<div class="oscard ${st.c}">
+    <div class="r1"><span class="hora">${esc(hora)}</span><span class="tipo">${ICONO_TIPO(o)} ${esc(o.tipo || 'Orden')}<small>${esc(o.subtipo || '')}</small></span><span class="est ${st.e}">${st.t}</span></div>
+    <div class="cli">${esc(o.titular || 'Cliente sin nombre en la base')}</div>
+    <div class="det"><span class="os">${esc(o.os)}</span>${o.geocerca ? ' · ' + esc(o.geocerca) : ''}${o.estatus ? ' · ' + esc(o.estatus) : ''}</div>
+    <div class="acts">
+      <button class="btn big" data-mis-os="${esc(o.os)}">${o.capturas ? '📸 Otra evidencia' : '📸 Capturar evidencia'}</button>
+      <a class="btn sec ico${tel ? '' : ' dis'}" href="${tel ? 'tel:' + tel : '#'}" aria-label="Llamar al cliente">📞</a>
+      <a class="btn sec ico${nav ? '' : ' dis'}" href="${nav || '#'}" target="_blank" rel="noopener" aria-label="Cómo llegar">🧭</a>
+    </div></div>`;
+}
 async function renderMisOS(forzar) {
-  const el = $('#misCard'); if (!el) return;
-  if (!cfg.tecnico) { el.innerHTML = `<h3>📋 Mis OS de hoy</h3><p class="hint" style="margin:0">Si eres técnico, elige tu nombre en <a href="#" data-go="ajustes">⚙️ Ajustes</a> para ver aquí tus órdenes del día.</p>`; return; }
+  const el = $('#misTec'), hola = $('#holaCard'); if (!el) return;
+  const old = $('#misCard'); if (old) old.hidden = true;
+  if (!cfg.tecnico) { el.innerHTML = ''; hola.innerHTML = ''; return; }
   const f = fechaClave(misDia), k = cfg.tecnico + '|' + f;
-  const cab = `<h3>📋 Mis OS <span style="font-weight:600;color:var(--mute);font-size:13px">· ${esc(cfg.tecnico)}</span></h3>
-    <div class="seg" id="misSeg" style="margin-bottom:6px">${[[-1, 'Ayer'], [0, 'Hoy'], [1, 'Mañana']].map(([o, t]) => `<button data-mis="${o}" class="${o === misDia ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const nombre = (cfg.nombre || cfg.tecnico).split(' ')[0];
+  const dias = `<div class="diasel" id="misSeg">${[[-1, 'Ayer'], [0, 'Hoy'], [1, 'Mañana']].map(([o, t]) => `<button data-mis="${o}" class="${o === misDia ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   const pintar = (r, nota) => {
     const xs = (r.ordenes || []).slice().sort((a, b) => (fechaDe(a.fechaAsignacion) || 0) - (fechaDe(b.fechaAsignacion) || 0));
-    el.innerHTML = cab + (nota || '') + (xs.length ? xs.map(o => `<div class="item" data-mis-os="${esc(o.os)}">
-        <div class="t"><b>${esc(o.os)}</b><small>${esc([String(o.fechaAsignacion || '').split(' ')[1], o.tipo, o.subtipo].filter(Boolean).join(' · '))}</small><small>${esc(o.titular || '')}${o.estatus ? ' · ' + esc(o.estatus) : ''}</small></div>
-        <span class="st ${o.capturas && !/ILOCALIZABLE/i.test(o.ultimoFlujo || '') ? 'ok' : 'pen'}">${o.capturas ? (/ILOCALIZABLE/i.test(o.ultimoFlujo || '') ? '📵 ' : '✅ ') + esc(o.ultimoFlujo || 'Con evidencia') : '⏳ Pendiente'}</span></div>`).join('')
-      : `<p class="hint" style="margin:6px 0 0">No tienes OS con agenda el ${f}.</p>`)
-      + `<button class="btn ghost sm" style="margin-top:8px" data-act-mis="recargar">↻ Actualizar</button>`;
+    const hechas = xs.filter(o => o.capturas).length, pct = xs.length ? Math.round(hechas / xs.length * 100) : 0;
+    hola.innerHTML = `<div class="hola"><b>Hola, ${esc(nombre)} 👋</b><span>${misDia === 0 ? 'Tus órdenes de hoy' : misDia < 0 ? 'Tus órdenes de ayer' : 'Tus órdenes de mañana'} · ${f}</span>
+      <div class="prog"><i style="width:${pct}%"></i></div>
+      <div class="meta"><span>📋 ${xs.length} OS</span><span>✅ ${hechas} con evidencia</span><span>⏳ ${xs.length - hechas} pendiente${xs.length - hechas === 1 ? '' : 's'}</span></div></div>`;
+    el.innerHTML = dias + (nota || '') + (xs.length ? xs.map(osCardHTML).join('')
+      : `<div class="card vacio"><b>📭</b>No tienes OS con agenda el ${f}.<br><small>Si te asignaron una orden nueva, escribe su número abajo.</small></div>`)
+      + `<button class="btn ghost block" data-act-mis="recargar">↻ Actualizar mi lista</button>`;
   };
   if (misCache[k] && !forzar) return pintar(misCache[k].r);
-  el.innerHTML = cab + `<p class="hint">Cargando tus OS…</p>`;
+  hola.innerHTML = `<div class="hola"><b>Hola, ${esc(nombre)} 👋</b><span>Cargando tus órdenes…</span></div>`;
+  el.innerHTML = dias + '<div class="card vacio"><b>⏳</b>Cargando…</div>';
   try {
     const r = await api('misOS', { tecnico: cfg.tecnico, fecha: f });
     misCache[k] = { r }; LSset('d29_mis', { k, r, t: Date.now() }); pintar(r);
   } catch (e) {
     const c = LSget('d29_mis');
-    if (c && c.k === k) pintar(c.r, `<div class="note warn">Sin conexión: se muestra la última lista guardada.</div>`);
-    else el.innerHTML = cab + `<div class="note err">${esc(e.message)}</div><button class="btn ghost sm" data-act-mis="recargar">↻ Reintentar</button>`;
+    if (c && c.k === k) pintar(c.r, `<div class="note warn">📶 Sin conexión: es la última lista que se guardó en tu teléfono.</div>`);
+    else el.innerHTML = dias + `<div class="note err">${esc(e.message)}</div><button class="btn ghost block" data-act-mis="recargar">↻ Reintentar</button>`;
   }
 }
+/* ---- Rol: técnico o coordinación ---- */
+function pintarRol() {
+  const coord = !cfg.tecnico;
+  document.body.classList.toggle('es-coord', coord);
+  const y = $('#btnYo'); if (y) { y.hidden = !cfg.tecnico && !cfg.nombre; y.textContent = '👤 ' + ((cfg.tecnico || cfg.nombre || '').split(' ').slice(0, 2).join(' ')); }
+  const t = document.querySelector('#panelNuevo .card h3'); if (t) t.textContent = cfg.tecnico ? '🔢 ¿Otra OS que no está en tu lista?' : '📝 Nuevo registro';
+}
+$('#btnYo').onclick = () => go('quien');
+let tecLista = null;
+async function pintarQuien() {
+  const el = $('#quienLista');
+  if (!tecLista) {
+    try { tecLista = (await api('tecnicos')).tecnicos || []; } catch (e) { el.innerHTML = `<div class="note err">${esc(e.message)}</div>`; return; }
+  }
+  const q = normB($('#quienQ').value);
+  const xs = tecLista.filter(t => !q || normB(t).includes(q));
+  el.innerHTML = xs.length ? xs.map(t => `<button data-soy="${esc(t)}">👷 ${esc(t)}${t === cfg.tecnico ? ' ✓' : ''}</button>`).join('') : '<p class="hint">No encontré ese nombre. Pide a coordinación que revise la bitácora.</p>';
+}
+$('#quienQ').addEventListener('input', pintarQuien);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-soy]'); if (!b) return;
+  cfg.tecnico = b.dataset.soy; if (!cfg.nombre) cfg.nombre = b.dataset.soy; cfg.rol = 'tec'; LSset('d29_cfg', cfg);
+  misCache = {}; misDia = 0; toast('Listo, ' + cfg.tecnico.split(' ')[0] + '. Estas son tus órdenes.'); go('home');
+});
+$('#btnSoyCoord').onclick = () => {
+  cfg.tecnico = ''; cfg.rol = 'coord';
+  if (!cfg.nombre) { const n = (prompt('Tu nombre (aparece como "Capturó"):') || '').trim(); if (n) cfg.nombre = n; }
+  LSset('d29_cfg', cfg); go('home');
+};
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-mis]'); if (s) { misDia = +s.dataset.mis; renderMisOS(); return; }
   const o = e.target.closest('[data-mis-os]'); if (o) { abrirNuevo(o.dataset.misOs); return; }
@@ -1728,6 +1833,21 @@ async function cargarTecnicos() {
 async function cargarConfig() {
   if (demo()) return;
   try { const r = await api('config'); if (r.formularios) LSset('d29_formularios', r.formularios); } catch (e) {}
+}
+
+/* ======================== CARGA AUTOMÁTICA (estado) ======================== */
+async function pintarAuto() {
+  const el = $('#autoInfo'); if (!el) return;
+  if (demo()) { el.innerHTML = '<p class="hint">Sin servicio configurado.</p>'; return; }
+  try {
+    const r = await api('cargas');
+    const u = (r.ultimas || [])[0];
+    el.innerHTML = `<div class="note ${r.activa ? 'ok' : 'warn'}" style="margin-top:0">${r.activa ? `✅ La base se llena sola desde el ${esc(r.origen || 'tablero')} con la carpeta de Seguimiento diario` : '⏸️ Todavía no llegan cargas del tablero. Abre el tablero en la PC con las 3 carpetas y la clave de Evidencias en Configuración.'}${r.ultimaRevision ? `<br><small>Última carga: ${esc(r.ultimaRevision)}</small>` : ''}</div>
+      ${r.carpeta ? `<p class="hint" style="margin:8px 0 4px">Archivos vigilados (${(r.archivos || []).length}):</p>
+        ${(r.archivos || []).map(a => `<div style="font-size:13px">📄 <b>${esc(a.nombre)}</b> · modificado ${esc(a.modificado)}</div>`).join('') || '<div class="hint">La carpeta está vacía.</div>'}
+        <a class="btn ghost sm" style="margin-top:8px" href="${esc(r.carpeta)}" target="_blank" rel="noopener">📁 Abrir carpeta en Drive</a>` : ''}
+      ${u ? `<p class="hint" style="margin:10px 0 4px">Últimas cargas (una línea por archivo y día):</p>${(r.ultimas || []).map(c => `<div style="font-size:12.5px;padding:4px 0;border-top:1px solid var(--line)">${/^OK/.test(c.resultado) ? '✅' : '❌'} ${esc(c.fecha)} · ${esc(c.archivo)}${c.origen ? ' · ' + esc(c.origen) : ''}${/^OK/.test(c.resultado) ? ` · ${esc(c.nuevas)} nuevas, ${esc(c.actualizadas)} actualizadas, ${esc(c.completadas)} completadas${+c.versiones > 1 ? ` · ${esc(c.versiones)} versiones` : ''}` : ` · ${esc(c.resultado)}`}</div>`).join('')}` : ''}`;
+  } catch (e) { el.innerHTML = `<p class="hint">No se pudo consultar: ${esc(e.message)}</p>`; }
 }
 
 /* ======================== APP INSTALABLE ======================== */
@@ -1844,6 +1964,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ======================== INICIO ======================== */
 history.replaceState({ v: 'home' }, '', '#home');
 go('home', false);
+if (!cfg.tecnico && !cfg.rol && !demo()) go('quien');
 recuperarDemo().then(() => { pintarPendientes(); setTimeout(() => sincronizar(), 1200); });
 cargarConfig();
 
