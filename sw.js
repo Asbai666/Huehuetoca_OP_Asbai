@@ -1,7 +1,7 @@
 /* Evidencias D29 · service worker: la app abre aunque no haya señal.
    La página se busca primero en internet (para tener siempre la última versión) y, si no hay señal,
    se usa la copia guardada. Las librerías se guardan en el teléfono. El servicio de Google nunca se guarda. */
-const CACHE = 'd29-v2026-12-05e';
+const CACHE = 'd29-v2026-12-05f';
 const LOCALES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const LIBRERIAS = [
   'https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js',
@@ -41,7 +41,7 @@ self.addEventListener('fetch', e => {
   }
   // Archivos de la app (mismo sitio): primero internet, si no hay señal la copia guardada
   if (url.origin === self.location.origin) {
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req, { cache: 'no-store' }).then(res => {
       if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); }
       return res;
     }).catch(async () => (await caches.match(req, { ignoreSearch: true })) || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())));
