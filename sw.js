@@ -1,7 +1,7 @@
 /* Evidencias D29 · service worker: la app abre aunque no haya señal.
    La página se busca primero en internet (para tener siempre la última versión) y, si no hay señal,
    se usa la copia guardada. Las librerías se guardan en el teléfono. El servicio de Google nunca se guarda. */
-const CACHE = 'd29-v2026-12-05f';
+const CACHE = 'd29-v2026-12-05g';
 const LOCALES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const LIBRERIAS = [
   'https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js',
