@@ -376,7 +376,7 @@ body{font-size:16px}
       <button class="tile wide" data-go="carga"><span class="ic">📥</span><span>Base de OS<small>Se llena sola desde el tablero; aquí ves las cargas o subes un Excel a mano</small></span></button>
     </div></div>
     <button class="btn sec block" id="btnInstalar" hidden style="margin-top:12px">📲 Instalar la app en este teléfono</button>
-    <div class="foot">Totalplay · Distrito 29 Huehuetoca · Coordinación PI · v2026.12.05</div>
+    <div class="foot">Totalplay · Distrito 29 Huehuetoca · Coordinación PI · <span id="verApp"></span></div>
   </section>
 
   <!-- ================= ¿QUIÉN ERES? (primera vez) ================= -->
@@ -1340,7 +1340,7 @@ async function consultar(src) {
     if (osBuscada && !r.base) delete ordenesVistas[osBuscada];
     const keys = Object.keys(grupos);
     capTextos = [];
-    const aviso = (tipo === 'os' && r.ficha === undefined ? AVISO_VIEJO : '') + (r.baseError ? `<div class="note warn">Base de OS: ${esc(r.baseError)}</div>` : '');
+    const aviso = (tipo === 'os' && r.ficha === undefined ? AVISO_VIEJO_F() : '') + (r.baseError ? `<div class="note warn">Base de OS: ${esc(r.baseError)}</div>` : '');
     if (!keys.length) { busy(null); out.innerHTML = aviso + `<div class="note warn">Sin OS ni evidencias para la cuenta ${esc(raw)}. Busca por orden de servicio para capturarla manualmente.</div>`; return; }
     const fecha = k => { const g = grupos[k]; const d = fechaDe(g.base && g.base.fechaAsignacion) || fechaDe(g.caps[0] && g.caps[0].registro); return d ? d.getTime() : 0; };
     keys.sort((a, b) => (b === osBuscada) - (a === osBuscada) || fecha(b) - fecha(a));
@@ -1863,7 +1863,11 @@ function osCardHTML(o) {
 }
 let misSel = 0;   // -1 ayer, 0 hoy, 1 mañana o una fecha 'aaaa-mm-dd'
 function fechaSel() { if (typeof misSel === 'number') return fechaClave(misSel); const [y, m, d] = misSel.split('-'); return `${d}/${m}/${y}`; }
-const AVISO_VIEJO = '<div class="note warn">⚠️ El servicio de Google (Apps Script de Evidencias) sigue con el código anterior y por eso faltan datos. Coordinación: publica una <b>nueva versión</b> de la implementación.</div>';
+const APP_BUILD = 'v2026.12.05f';
+function idServicio() { const m = /\/s\/([^/]+)\/exec/.exec(cfg.apiUrl || ''); return m ? '…' + m[1].slice(-6) : (cfg.apiUrl ? 'otra URL' : 'sin URL'); }
+setTimeout(() => { const v = document.getElementById('verApp'); if (v) v.textContent = APP_BUILD + ' · servicio ' + idServicio(); }, 0);
+const AVISO_VIEJO_TXT = '⚠️ El servicio de Google (Apps Script de Evidencias) sigue con el código anterior y por eso faltan datos. Coordinación: publica una <b>nueva versión</b> de la implementación.';
+const AVISO_VIEJO_F = () => '<div class="note warn">' + AVISO_VIEJO_TXT + '<br><small>App ' + APP_BUILD + ' · servicio ' + idServicio() + '</small></div>';
 async function renderMisOS(forzar) {
   const el = $('#misTec'), hola = $('#holaCard'); if (!el) return;
   const old = $('#misCard'); if (old) old.hidden = true;
@@ -1892,7 +1896,7 @@ async function renderMisOS(forzar) {
   el.innerHTML = dias + '<div class="card vacio"><b>⏳</b>Cargando…</div>';
   try {
     const r = await api('misOS', { tecnico: tecVista(), fecha: f });
-    misCache[k] = { r }; LSset('d29_mis', { k, r, t: Date.now() }); pintar(r, r.v ? '' : AVISO_VIEJO);
+    misCache[k] = { r }; LSset('d29_mis', { k, r, t: Date.now() }); pintar(r, r.v ? '' : AVISO_VIEJO_F());
   } catch (e) {
     const c = LSget('d29_mis');
     if (c && c.k === k) pintar(c.r, `<div class="note warn">📶 Sin conexión: es la última lista que se guardó en tu teléfono.</div>`);
@@ -1931,7 +1935,7 @@ async function renderDesempeno() {
   try { r = await api('stats', { tecnico: tecVista() }); LSset('d29_stats', { t: tecVista(), r }); }
   catch (e) { const c = LSget('d29_stats'); if (c && c.t === tecVista()) r = c.r; else { el.innerHTML = `<div class="note err">${esc(e.message)}</div>`; return; } }
   const d = r.datos;
-  if (!d) { el.innerHTML = (r.fuente || r.actualizado ? '' : AVISO_VIEJO) + `<div class="card vacio"><b>📊</b>${r.fuente ? 'No encontré cierres tuyos en el Cierre diario ni en los seguimientos de este mes y el anterior.' : 'Todavía no hay datos de desempeño para ti.'}</div>`; return; }
+  if (!d) { el.innerHTML = (r.fuente || r.actualizado ? '' : AVISO_VIEJO_F()) + `<div class="card vacio"><b>📊</b>${r.fuente ? 'No encontré cierres tuyos en el Cierre diario ni en los seguimientos de este mes y el anterior.' : 'Todavía no hay datos de desempeño para ti.'}</div>`; return; }
   const meses = Object.keys(d.meses || {}).sort(); if (!mesSel || !d.meses[mesSel]) mesSel = meses[meses.length - 1];
   const M = (d.meses || {})[mesSel] || {}, H = d.hoy || {}, meta = d.meta || 4;
   const nombreMes = m => { const [y, mm] = m.split('-'); return ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'][+mm - 1] + ' ' + y; };
