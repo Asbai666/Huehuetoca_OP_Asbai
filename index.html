@@ -571,15 +571,17 @@ let cfg = (() => { const s = LSget('d29_cfg') || {}; if (API_URLS_VIEJAS.include
 function demo() { return !cfg.apiUrl; }
 
 /* ======================== API ======================== */
+let frescoHasta = 0;
 async function api(action, params = {}, body = null) {
   if (demo()) return demoApi(action, params, body);
   const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), body ? 120000 : 30000);
   try {
     let r;
     if (body) r = await fetch(cfg.apiUrl, { method: 'POST', body: JSON.stringify({ action, token: cfg.token, ...body }), signal: ctl.signal });
-    else r = await fetch(cfg.apiUrl + (cfg.apiUrl.includes('?') ? '&' : '?') + new URLSearchParams({ action, token: cfg.token || '', ...params }), { signal: ctl.signal });
+    else r = await fetch(cfg.apiUrl + (cfg.apiUrl.includes('?') ? '&' : '?') + new URLSearchParams({ action, token: cfg.token || '', ...params, ...(Date.now() < frescoHasta && ['misOS', 'pendientes', 'buscarOS'].includes(action) ? { fresco: '1' } : {}) }), { signal: ctl.signal });
     const j = await r.json();
     if (!j.ok) throw new Error(j.error || 'Error del servidor');
+    if (action === 'guardar') frescoHasta = Date.now() + 5 * 60000;   // después de subir evidencia, el servicio no usa su caché por 5 min
     return j;
   } catch (e) {
     if (e.name === 'AbortError') throw new Error('Tiempo de espera agotado. Revisa tu señal.');
@@ -1873,7 +1875,7 @@ function osCardHTML(o) {
 }
 let misSel = 0;   // -1 ayer, 0 hoy, 1 mañana o una fecha 'aaaa-mm-dd'
 function fechaSel() { if (typeof misSel === 'number') return fechaClave(misSel); const [y, m, d] = misSel.split('-'); return `${d}/${m}/${y}`; }
-const APP_BUILD = 'v2026.12.05g';
+const APP_BUILD = 'v2026.12.08';
 function idServicio() { const m = /\/s\/([^/]+)\/exec/.exec(cfg.apiUrl || ''); return m ? '…' + m[1].slice(-6) : (cfg.apiUrl ? 'otra URL' : 'sin URL'); }
 setTimeout(() => { const v = document.getElementById('verApp'); if (v) v.textContent = APP_BUILD + ' · servicio ' + idServicio(); }, 0);
 const AVISO_VIEJO_TXT = '⚠️ El servicio de Google (Apps Script de Evidencias) sigue con el código anterior y por eso faltan datos. Coordinación: publica una <b>nueva versión</b> de la implementación.';
@@ -1974,7 +1976,7 @@ async function renderDesempeno() {
         <div><b>${M.total || 0}</b><span>Cierres del mes (OS + hallazgos)</span></div>
         <div><b>${M.os || 0}</b><span>OS cerradas</span></div><div><b>${M.mayores || 0}</b><span>Hallazgos mayores</span></div>
         <div><b>${M.empresariales || 0}</b><span>Empresariales</span></div><div><b>${M.diasEnMeta || 0} / ${M.diasTrabajados || 0}</b><span>Días en meta / trabajados</span></div>
-        <div class="${M.reincidencias ? 'ex' : 'ok'}"><b>${M.reincidencias || 0}</b><span>Reincidencias (${M.pctReinc || 0}%)</span></div></div>
+        <div class="${M.reincidencias ? 'ex' : 'ok'}"><b>${M.reincidencias || 0}</b><span>Reincidencias (${M.pctReinc || 0}%${M.reincPreliminar ? ' preliminar' : ''})</span></div></div>
       ${(M.porDia || []).length ? `<div class="dias">${M.porDia.map(([dd, n]) => `<i class="${n >= meta ? 'm' : ''}" style="height:${Math.round(n / maxD * 100)}%" title="${esc(dd)}: ${n}"><span>${n}</span></i>`).join('')}</div><p class="hint" style="margin:6px 0 0">Cierres por día · verde = en meta (${meta} o más)</p>` : ''}</div>
     ${(() => { const T = (d.tiempos || []).find(x => x.mes === mesSel) || (d.tiempos || [])[d.tiempos ? d.tiempos.length - 1 : 0]; if (!T || !T.mio || !T.mio.n) return '';
       const fila = (l, k) => { const m = T.mio[k], g = T.geocerca[k], ds = T.distrito[k]; const c = m == null || g == null ? '' : m <= g ? 'mejor' : m > g * 1.25 ? 'peor' : '';
